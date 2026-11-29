@@ -44,7 +44,7 @@ Fourteen providers are wired into the API. Coverage and stream availability vary
 | **AnimeOnsen** | AniList/MAL matching; sub, DASH, and subtitles |
 | **Ani.pm** | Soft-sub and hard-sub variants |
 | **AnimeHeaven** | Sub episodes; direct MP4 streams |
-| **MMani** | Sub-only uncensored BD catalogue; HLS; title match verified by AniList cover id |
+| **MMani** | Sub-only uncensored BD catalogue; HLS |
 
 ---
 
