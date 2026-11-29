@@ -29,14 +29,6 @@ function servers() {
   return list.length ? list : ["10"];
 }
 
-function manualId(anilistId) {
-  for (const pair of String(process.env.MMANI_ID_MAP || "").split(",")) {
-    const [anilist, mmani] = pair.split(":").map((part) => part.trim());
-    if (anilist === String(anilistId) && /^\d+$/.test(mmani ?? "")) return mmani;
-  }
-  return null;
-}
-
 const BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36";
 
 function mmaniError(response, path, body) {
@@ -574,16 +566,11 @@ function explainFailure(anilistId, queries) {
     `MMani match not found for AniList ${anilistId} on ${base()}.`,
     `Search diagnostics: ${seen.join("; ")}.`,
     `parsed=0 with a JSON/HTML excerpt means the search API changed shape; status 403 "Forbidden" means ajax.php rejected the session cookie / X-KF-Req token (copy the browser's into MMANI_HEADERS to test); other errors mean it is blocked or the domain moved (MMANI_BASE_URL).`,
-    `Run "node scripts/mmani-probe.js" for details, or pin the series with MMANI_ID_MAP=${anilistId}:<mmani id>.`,
+    `Run "node scripts/mmani-probe.js" for details.`,
   ].join(" ");
 }
 
 async function resolveSeries(anilistId, ctx = {}) {
-  const pinned = manualId(anilistId);
-  if (pinned) {
-    return { id: pinned, slug: `mmani-${pinned}`, title: `MMani #${pinned}`, mode: "local", offset: 0, score: 1, matchedBy: "manual", released: null };
-  }
-
   const cacheKey = `np:match1:mmani:${anilistId}`;
   const cached = get(cacheKey);
   if (isFresh(cached)) return cached.data;
