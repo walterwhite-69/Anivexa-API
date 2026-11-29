@@ -368,7 +368,6 @@ export function parsePlaylist(text) {
 }
 
 const searchCache = new Map();
-const searchDiagnostics = new Map();
 
 function queryKey(query) {
   return String(query).trim().replace(/\s+/g, " ").toLowerCase();
@@ -384,7 +383,6 @@ const siteSessions = new Map();
 export function resetMmaniState() {
   siteSessions.clear();
   searchCache.clear();
-  searchDiagnostics.clear();
 }
 
 export function extractTokenCandidates(html) {
@@ -513,14 +511,7 @@ function cachedSearch(query) {
   const key = queryKey(query);
   const cached = searchCache.get(key);
   if (cached && cached.expiresAt > Date.now()) return cached.promise.then((results) => results.map((result) => ({ ...result })));
-  const promise = fetchSearch(query).then((body) => {
-    const results = parseSearchResponse(body);
-    searchDiagnostics.set(key, { format: /^\s*[[{]/.test(body) ? "json" : "html", parsed: results.length, ...describePage(body), excerpt: String(body).replace(/\s+/g, " ").slice(0, 220) });
-    return results;
-  }, (error) => {
-    searchDiagnostics.set(key, { error: error.message, status: error.status ?? null, excerpt: String(error.rawBody ?? "").slice(0, 160) });
-    throw error;
-  });
+  const promise = fetchSearch(query).then(parseSearchResponse);
   promise.catch(() => { if (searchCache.get(key)?.promise === promise) searchCache.delete(key); });
   searchCache.set(key, { promise, expiresAt: Date.now() + SEARCH_CACHE_TTL });
   while (searchCache.size > 160) searchCache.delete(searchCache.keys().next().value);
@@ -560,16 +551,6 @@ async function scrapeSeries(info, hint = 0) {
   return [...byNumber.values()].sort((a, b) => a.number - b.number);
 }
 
-function explainFailure(anilistId, queries) {
-  const seen = queries.slice(0, 3).map((query) => `"${query}" -> ${JSON.stringify(searchDiagnostics.get(queryKey(query)) ?? "not searched")}`);
-  return [
-    `MMani match not found for AniList ${anilistId} on ${base()}.`,
-    `Search diagnostics: ${seen.join("; ")}.`,
-    `parsed=0 with a JSON/HTML excerpt means the search API changed shape; status 403 "Forbidden" means ajax.php rejected the session cookie / X-KF-Req token (copy the browser's into MMANI_HEADERS to test); other errors mean it is blocked or the domain moved (MMANI_BASE_URL).`,
-    `Run "node scripts/mmani-probe.js" for details.`,
-  ].join(" ");
-}
-
 async function resolveSeries(anilistId, ctx = {}) {
   const cacheKey = `np:match1:mmani:${anilistId}`;
   const cached = get(cacheKey);
@@ -597,7 +578,7 @@ async function resolveSeries(anilistId, ctx = {}) {
   const expected = expectedCount(media, ctx.anizip);
   const offset = await getPrequelOffset(anilistId).catch(() => 0);
   const selected = await selectSeries(candidates, (slug) => scrapeSeries(infoBySlug.get(slug), hint), expected, media?.status, offset);
-  if (!selected) throw new Error(explainFailure(anilistId, exactQueries));
+  if (!selected) throw new Error(`MMani match not found for AniList ${anilistId}`);
   const data = {
     id: selected.id, slug: selected.slug, title: selected.title, mode: selected.mode,
     offset, score: selected.score, matchedBy: "fuzzy", released: selected.released ?? null,
