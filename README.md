@@ -27,7 +27,7 @@ A single API that aggregates anime episode lists and streaming links from multip
 
 ## Providers
 
-Thirteen providers are wired into the API. Coverage and stream availability vary by title and upstream site conditions.
+Fourteen providers are wired into the API. Coverage and stream availability vary by title and upstream site conditions.
 
 | Provider | Highlights |
 |---|---|
@@ -44,6 +44,7 @@ Thirteen providers are wired into the API. Coverage and stream availability vary
 | **AnimeOnsen** | AniList/MAL matching; sub, DASH, and subtitles |
 | **Ani.pm** | Soft-sub and hard-sub variants |
 | **AnimeHeaven** | Sub episodes; direct MP4 streams |
+| **MMani** | Sub-only uncensored BD catalogue; HLS; title match verified by AniList cover id |
 
 ---
 
@@ -83,6 +84,7 @@ The report separates provider errors from titles with no matching episodes. A pr
 | AnimeOnsen | `animeonsen` |
 | Ani.pm | `anipm` |
 | AnimeHeaven | `animeheaven` |
+| MMani | `mmani` |
 
 The shared extractor inventory and deterministic fixture coverage are:
 
