@@ -169,6 +169,45 @@ export function parseGateSources(html) {
   return unique.sort((a, b) => Number(/\.mp4(?:$|\?)/i.test(b)) - Number(/\.mp4(?:$|\?)/i.test(a)));
 }
 
+function absoluteUrl(value) {
+  let href = String(value ?? "").trim();
+  if (href.startsWith("//")) href = `https:${href}`;
+  return /^https?:\/\//i.test(href) ? href : "";
+}
+
+// The gate page also carries a "Download Episode N" anchor
+// (`<a href=".../video.mp4?<token>&d"><div onclick="dwn()">Download Episode 1</div></a>`).
+// Only anchors that are labelled as downloads (or wired to dwn()) with an
+// absolute URL are returned, so navigation links are never mistaken for files.
+export function parseGateDownloads(html) {
+  if (/watch\s+episode\s+on\s+animeheaven\.me/i.test(stripTags(html))) return [];
+  const downloads = [];
+  for (const match of html.matchAll(new RegExp(`<a\\b${ATTRS}>([\\s\\S]*?)</a>`, "gi"))) {
+    const url = absoluteUrl(attribute(match[1], "href"));
+    if (!url) continue;
+    const label = stripTags(match[2]);
+    if (!/download/i.test(label) && !/\bdwn\s*\(/i.test(match[2])) continue;
+    downloads.push({ url, label });
+  }
+  const seen = new Set();
+  return downloads.filter((download) => seen.has(download.url) ? false : (seen.add(download.url), true));
+}
+
+// The download link is the stream URL plus a trailing `&d` flag, so compare
+// without it to pair each stream with its download.
+function downloadKey(url) {
+  return String(url).replace(/[?&]d$/, "");
+}
+
+export function pairDownloads(sources, downloads) {
+  return sources.map((url) => {
+    const match = downloads.find((download) => downloadKey(download.url) === downloadKey(url))
+      // A single stream with a single download link is the same file.
+      ?? (sources.length === 1 && downloads.length === 1 ? downloads[0] : undefined);
+    return match?.url;
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Upstream calls
 // ---------------------------------------------------------------------------
@@ -231,7 +270,8 @@ async function fetchGateSources(key, referer = `${BASE}/`) {
       "Sec-Fetch-Site": "same-origin",
     },
   });
-  return parseGateSources(html);
+  const sources = parseGateSources(html);
+  return sources ? { sources, downloads: parseGateDownloads(html) } : null;
 }
 
 // ---------------------------------------------------------------------------
@@ -315,8 +355,10 @@ async function handleWatch(anilistId, audio, epNum, ctx = {}) {
   const ep = episodes.find((episode) => episode.number === providerEp);
   if (!ep) return json({ error: `AnimeHeaven episode ${providerEp} not found` }, 404);
 
-  const sources = await fetchGateSources(ep.key, `${BASE}/anime.php?${series.id}`);
-  if (!sources?.length) return json({ error: `AnimeHeaven returned no playable source for episode ${providerEp}` }, 404);
+  const gate = await fetchGateSources(ep.key, `${BASE}/anime.php?${series.id}`);
+  if (!gate?.sources.length) return json({ error: `AnimeHeaven returned no playable source for episode ${providerEp}` }, 404);
+  const { sources, downloads } = gate;
+  const paired = pairDownloads(sources, downloads);
 
   return json({
     anilistId: Number(anilistId),
@@ -331,7 +373,9 @@ async function handleWatch(anilistId, audio, epNum, ctx = {}) {
       referer: `${BASE}/`,
       priority: sources.length - index,
       isActive: index === 0,
+      ...(paired[index] ? { download: paired[index] } : {}),
     })),
+    downloads: downloads.map(({ url, label }) => ({ url, label, type: "mp4", server: "AnimeHeaven", referer: `${BASE}/` })),
   });
 }
 

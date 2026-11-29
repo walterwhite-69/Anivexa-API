@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 
-import animeheaven, { getEpisodes, parseEpisodes, parseGateSources, parseSearchResults } from "../providers/animeheaven.js";
+import animeheaven, { getEpisodes, pairDownloads, parseEpisodes, parseGateDownloads, parseGateSources, parseSearchResults } from "../providers/animeheaven.js";
 
 test("AnimeHeaven search parsing reads ids, titles and images", () => {
   const html = `
@@ -46,6 +46,20 @@ test("AnimeHeaven gate parsing rejects the placeholder player and decodes source
   );
 });
 
+test("AnimeHeaven gate parsing reads the download link and pairs it with its stream", () => {
+  const page = `<div class="linetitle2 c">
+      <a href="https://cy.animeheaven.me/video.mp4?abc123&amp;d"><div class="boxitem bc2 c1 mar0" onclick="dwn()">Download Episode 1</div></a>
+    </div>
+    <a href="/anime.php?other"><div>Related</div></a>
+    <a href="relative.mp4">Download relative</a>
+    <video><source src="https://cy.animeheaven.me/video.mp4?abc123"></video>`;
+  const downloads = parseGateDownloads(page);
+  assert.deepEqual(downloads, [{ url: "https://cy.animeheaven.me/video.mp4?abc123&d", label: "Download Episode 1" }]);
+  assert.deepEqual(pairDownloads(parseGateSources(page), downloads), ["https://cy.animeheaven.me/video.mp4?abc123&d"]);
+  assert.deepEqual(pairDownloads(["https://x/a.mp4?k1", "https://x/b.mp4?k2"], [{ url: "https://x/b.mp4?k2&d" }]), [undefined, "https://x/b.mp4?k2&d"]);
+  assert.deepEqual(parseGateDownloads("<html><title>Watch Episode on animeheaven.me</title></html>"), []);
+});
+
 // ---------------------------------------------------------------------------
 // End to end with the network stubbed: matching -> episode list -> watch route
 // ---------------------------------------------------------------------------
@@ -87,7 +101,8 @@ test("AnimeHeaven resolves a series, lists sub episodes and serves a watch route
       if (headers.get("cookie")?.includes("key=episode-key-3")) {
         return new Response("<html><title>Watch Episode on animeheaven.me</title></html>");
       }
-      return new Response(`<video><source src="https://cdn.example/${headers.get("cookie")?.match(/key=([^;]+)/)?.[1]}.mp4?a=1&amp;b=2"></video>`);
+      const file = `https://cdn.example/${headers.get("cookie")?.match(/key=([^;]+)/)?.[1]}.mp4?a=1&amp;b=2`;
+      return new Response(`<video><source src="${file}"></video><a href="${file}&amp;d"><div onclick="dwn()">Download Episode</div></a>`);
     }
     return new Response("Not found", { status: 404 });
   };
@@ -119,6 +134,14 @@ test("AnimeHeaven resolves a series, lists sub episodes and serves a watch route
       referer: "https://animeheaven.me/",
       priority: 1,
       isActive: true,
+      download: "https://cdn.example/episode-key-2.mp4?a=1&b=2&d",
+    }],
+    downloads: [{
+      url: "https://cdn.example/episode-key-2.mp4?a=1&b=2&d",
+      label: "Download Episode",
+      type: "mp4",
+      server: "AnimeHeaven",
+      referer: "https://animeheaven.me/",
     }],
   });
   // The session cookie captured from earlier responses is replayed together with this episode's key.

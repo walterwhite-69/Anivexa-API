@@ -43,7 +43,7 @@ Fourteen providers are wired into the API. Coverage and stream availability vary
 | **AnimeDunya** | MAL-backed; sub, HLS, and subtitles |
 | **AnimeOnsen** | AniList/MAL matching; sub, DASH, and subtitles |
 | **Ani.pm** | Soft-sub and hard-sub variants |
-| **AnimeHeaven** | Sub episodes; direct MP4 streams |
+| **AnimeHeaven** | Sub episodes; direct MP4 streams with per-episode download links |
 | **MMani** | Sub-only uncensored BD catalogue; HLS |
 
 ---
