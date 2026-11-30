@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import worker from "./index.js";
+import { compress, applyCompression } from "./core/compress.js";
 
 const PORT  = Number(process.env.PORT) || 4000;
 const BASE  = process.env.BASE_PATH ?? "";
@@ -17,15 +18,24 @@ const STATIC = {
   "/logo.svg":   { file: "docs/logo.svg",     mime: "image/svg+xml" },
 };
 
-function serveStatic(res, entry) {
+async function serveStatic(req, res, entry) {
   try {
-    const body = readFileSync(join(__dir, entry.file), "utf8").replaceAll("{{API_VERSION}}", API_VERSION);
-    res.writeHead(200, {
-      "Content-Type":  entry.mime + "; charset=utf-8",
-      "Cache-Control": "no-cache",
+    const text = readFileSync(join(__dir, entry.file), "utf8").replaceAll("{{API_VERSION}}", API_VERSION);
+    const contentType = entry.mime + "; charset=utf-8";
+    const out = await compress({
+      acceptEncoding: req.headers["accept-encoding"],
+      method: req.method,
+      status: 200,
+      contentType,
+      body: Buffer.from(text, "utf8"),
     });
-    res.end(body);
+    res.setHeader("Content-Type", contentType);
+    res.setHeader("Cache-Control", "no-cache");
+    applyCompression(res, out);
+    res.writeHead(200);
+    res.end(out.body);
   } catch {
+    if (res.headersSent) return res.end();
     res.writeHead(404);
     res.end("Not found");
   }
@@ -55,18 +65,30 @@ const server = http.createServer(async (req, res) => {
   const staticEntry = STATIC[pathname];
 
   if (req.method === "GET" && staticEntry) {
-    return serveStatic(res, staticEntry);
+    return serveStatic(req, res, staticEntry);
   }
 
   try {
     const request  = await nodeToRequest(req);
     const response = await worker.fetch(request, { API_VERSION });
 
-    res.statusCode = response.status;
-    for (const [k, v] of response.headers) res.setHeader(k, v);
+    const buf = Buffer.from(await response.arrayBuffer());
+    const out = await compress({
+      acceptEncoding: req.headers["accept-encoding"],
+      method: req.method,
+      status: response.status,
+      contentType: response.headers.get("content-type"),
+      contentEncoding: response.headers.get("content-encoding"),
+      body: buf,
+    });
 
-    const buf = await response.arrayBuffer();
-    res.end(Buffer.from(buf));
+    res.statusCode = response.status;
+    for (const [k, v] of response.headers) {
+      if (out.encoding && k === "content-length") continue;
+      res.setHeader(k, v);
+    }
+    applyCompression(res, out);
+    res.end(out.body);
   } catch (err) {
     console.error("Unhandled error:", err);
     res.statusCode = 500;

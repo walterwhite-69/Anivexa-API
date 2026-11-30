@@ -13,7 +13,7 @@ import { parseAnimePostPage } from "../providers/anihq.js";
 
 const EXPECTED_PROVIDERS = [
   "anihq", "reanime", "anikoto", "animegg", "animenosub", "anizone",
-  "aniwaves", "pahenime", "kaa", "animedunya", "animeonsen", "anipm", "animeheaven",
+  "aniwaves", "pahenime", "kaa", "animedunya", "animeonsen", "anipm", "animeheaven", "mmani",
 ];
 
 const PROVIDER_FILES = {
@@ -30,6 +30,7 @@ const PROVIDER_FILES = {
   animeonsen: "animeonsen.js",
   anipm: "anipm.js",
   animeheaven: "animeheaven.js",
+  mmani: "mmani.js",
 };
 
 const EXTRACTOR_FIXTURES = [
