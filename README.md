@@ -266,8 +266,11 @@ Copy `.env.example` to `.env` and fill in the values.
 | `UPSTASH_REDIS_REST_TOKEN` | — | From [upstash.com](https://upstash.com). Only used when `CACHE_ENABLED=true`. |
 | `DEFAULT_REDIS_TTL` | `900` | Seconds. Fallback expiry for Redis writes when a per-item TTL isn't computed. Most cache entries use their own smart TTLs based on anime status (finished/airing/etc.) — this is just the safety-net default. |
 | `PORT` | `4000` | Local dev server port (`server.js` only — ignored on Vercel/serverless). Change it if `4000` is already in use, then hit `http://localhost:PORT`. |
-| `COMPRESSION` | `false` | Set to `true` to compress JSON/HTML/CSS/SVG responses (`server.js` only — Vercel compresses at the edge). Uses Brotli when the client accepts it, otherwise gzip. |
-| `COMPRESSION_QUALITY` | `6` | Compression level. Clamped to 0–11 for Brotli and 1–9 for gzip. Only used when `COMPRESSION=true`. |
+| `COMPRESSION_ENABLED` | `true` | Compresses JSON/HTML/CSS/SVG responses with Brotli (falling back to gzip) when the client sends `Accept-Encoding`. Set to `false` if a reverse proxy or CDN already compresses, to avoid compressing twice. `server.js` only — Vercel compresses at the edge. |
+| `COMPRESSION_THRESHOLD_BYTES` | `1024` | Responses smaller than this are sent as-is. Only used when `COMPRESSION_ENABLED=true`. |
+| `CORS_ENABLED` | `true` | Set to `false` to turn off the central CORS layer in `server.js` / `api/index.js`. |
+| `CORS_ORIGIN` | `*` | Allowed origin(s). `*` allows any site. Or a comma-separated allow-list, e.g. `https://anivexa.app,http://localhost:3000`; only a matching `Origin` is echoed back, anything else gets no CORS headers. |
+| `COMPRESSION_QUALITY` | `6` | Compression level. Clamped to 0–11 for Brotli and 1–9 for gzip. Only used when `COMPRESSION_ENABLED=true`. |
 On Vercel (or Railway/Render), set these as regular project environment variables instead of committing `.env`.
 
 ---

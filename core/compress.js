@@ -1,22 +1,32 @@
 // Response compression for the Node dev server (server.js).
 // Brotli when the client accepts it, gzip otherwise.
 //
-//   COMPRESSION=true          turn it on (anything else = off)
+//   COMPRESSION_ENABLED=true  on by default; false/0/off/no turns it off
 //   COMPRESSION_QUALITY=6     Brotli 0-11 / gzip 1-9 (clamped per algorithm)
+//   COMPRESSION_THRESHOLD_BYTES=1024  bodies smaller than this are sent as-is
 import { brotliCompress, gzip, constants } from "node:zlib";
 import { promisify } from "node:util";
 
 const brotliAsync = promisify(brotliCompress);
 const gzipAsync = promisify(gzip);
 
-const MIN_BYTES = 1024;
+const DEFAULT_MIN_BYTES = 1024;
 const DEFAULT_QUALITY = 6;
 const COMPRESSIBLE = /^(?:text\/|application\/(?:json|javascript|xml)|image\/svg\+xml)/i;
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 export function compressionEnabled() {
-  return String(process.env.COMPRESSION ?? "").trim().toLowerCase() === "true";
+  return !["false", "0", "off", "no"].includes(
+    String(process.env.COMPRESSION_ENABLED ?? "true").trim().toLowerCase()
+  );
+}
+
+export function compressionThreshold() {
+  const raw = process.env.COMPRESSION_THRESHOLD_BYTES;
+  if (raw == null || String(raw).trim() === "") return DEFAULT_MIN_BYTES;
+  const value = Number(raw);
+  return Number.isFinite(value) && value >= 0 ? value : DEFAULT_MIN_BYTES;
 }
 
 export function compressionQuality() {
@@ -48,7 +58,7 @@ export async function compress({ acceptEncoding, method, status, contentType, co
 
   const varied = { ...plain, vary: true };
   if (method === "HEAD" || status === 204 || status === 304) return varied;
-  if (contentEncoding || body.length < MIN_BYTES) return varied;
+  if (contentEncoding || body.length < compressionThreshold()) return varied;
 
   const encoding = pickEncoding(acceptEncoding);
   if (!encoding) return varied;

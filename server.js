@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import worker from "./index.js";
 import { compress, applyCompression } from "./core/compress.js";
+import { applyCors, handlePreflight } from "./core/cors.js";
 
 const PORT  = Number(process.env.PORT) || 4000;
 const BASE  = process.env.BASE_PATH ?? "";
@@ -61,6 +62,9 @@ async function nodeToRequest(req) {
 const server = http.createServer(async (req, res) => {
   console.log(`→ ${req.method} ${req.url}`);
 
+  applyCors(req, res);
+  if (handlePreflight(req, res)) return;
+
   const pathname = req.url.split("?")[0];
   const staticEntry = STATIC[pathname];
 
@@ -87,11 +91,13 @@ const server = http.createServer(async (req, res) => {
       if (out.encoding && k === "content-length") continue;
       res.setHeader(k, v);
     }
+    applyCors(req, res); // re-assert: worker headers must not override CORS policy
     applyCompression(res, out);
     res.end(out.body);
   } catch (err) {
     console.error("Unhandled error:", err);
     res.statusCode = 500;
+    applyCors(req, res);
     res.setHeader("Content-Type", "application/json");
     res.end(JSON.stringify({ error: err.message }));
   }
