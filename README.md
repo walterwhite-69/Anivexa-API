@@ -278,6 +278,8 @@ On Vercel (or Railway/Render), set these as regular project environment variable
 
 - Covers both HTTP stacks in the project: regular `fetch` calls and the `wreq-js` sessions used by some providers.
 - Tested with [ur.io](https://ur.io/). Its proxy URLs look like `https://<token>.crisp.bringyours.com:7131`, with the access token inside the hostname.
+- **Supported types:** HTTP and HTTPS proxies only (`http://` / `https://`). SOCKS4/SOCKS5 are not supported, and the server refuses to start with one.
+- **Results depend on the proxy:** some providers may fail through certain proxies — datacenter IPs are often blocked, some sites are region-locked, rotating/shared IPs can be rate-limited, and slow proxies cause timeouts. If a provider only breaks with the proxy on, try a different proxy or region (residential IPs usually fare better), or leave `PROXY_URL` empty.
 - **Fails closed:** an invalid `PROXY_URL` stops the server at startup, and if the proxy is unreachable, requests fail instead of falling back to your real IP.
 - Local addresses and your Upstash Redis host always bypass the proxy.
 - Treat the URL as a secret: many proxy services put an access token in the hostname or `user:pass`. It is never logged, so set it in `.env` or your host's environment variables, not in code.
