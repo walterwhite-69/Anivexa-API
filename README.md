@@ -270,8 +270,20 @@ Copy `.env.example` to `.env` and fill in the values.
 | `COMPRESSION_THRESHOLD_BYTES` | `1024` | Responses smaller than this are sent as-is. Only used when `COMPRESSION_ENABLED=true`. |
 | `CORS_ENABLED` | `true` | Set to `false` to turn off the central CORS layer in `server.js` / `api/index.js`. |
 | `CORS_ORIGIN` | `*` | Allowed origin(s). `*` allows any site. Or a comma-separated allow-list, e.g. `https://anivexa.app,http://localhost:3000`; only a matching `Origin` is echoed back, anything else gets no CORS headers. |
+| `PROXY_URL` | *(empty)* | Optional `http://` or `https://` proxy (`http(s)://[user:pass@]host:port`). When set, every request the API makes to upstream providers goes through it, so providers see the proxy's IP instead of your server's. Leave empty to connect directly. Tested with [ur.io](https://ur.io/). |
 | `COMPRESSION_QUALITY` | `6` | Compression level. Clamped to 0–11 for Brotli and 1–9 for gzip. Only used when `COMPRESSION_ENABLED=true`. |
 On Vercel (or Railway/Render), set these as regular project environment variables instead of committing `.env`.
+
+#### Outbound proxy (`PROXY_URL`)
+
+- Covers both HTTP stacks in the project: regular `fetch` calls and the `wreq-js` sessions used by some providers.
+- Tested with [ur.io](https://ur.io/). Its proxy URLs look like `https://<token>.crisp.bringyours.com:7131`, with the access token inside the hostname.
+- **Fails closed:** an invalid `PROXY_URL` stops the server at startup, and if the proxy is unreachable, requests fail instead of falling back to your real IP.
+- Local addresses and your Upstash Redis host always bypass the proxy.
+- Treat the URL as a secret: many proxy services put an access token in the hostname or `user:pass`. It is never logged, so set it in `.env` or your host's environment variables, not in code.
+- It only covers requests the API server makes. Stream URLs returned to your app are played by the viewer's device, which connects to those hosts directly.
+- Supported in `server.js` and Vercel's Node serverless entry (`api/index.js`). The edge entry (`api/handler.js`) can't use a proxy.
+- Run `npm run proxy:check` to compare your direct IP with the IP providers see through the proxy.
 
 ---
 

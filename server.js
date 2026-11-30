@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import worker from "./index.js";
 import { compress, applyCompression } from "./core/compress.js";
+import { installGlobalProxy } from "./core/proxy.js";
 import { applyCors, handlePreflight } from "./core/cors.js";
 
 const PORT  = Number(process.env.PORT) || 4000;
@@ -102,6 +103,14 @@ const server = http.createServer(async (req, res) => {
     res.end(JSON.stringify({ error: err.message }));
   }
 });
+
+try {
+  await installGlobalProxy();
+} catch (err) {
+  // Refuse to start rather than silently connect directly and expose the real IP.
+  console.error(`Proxy setup failed: ${err.message}`);
+  process.exit(1);
+}
 
 server.listen(PORT, () => {
   console.log(`Anivexa dev server → http://localhost:${PORT}`);

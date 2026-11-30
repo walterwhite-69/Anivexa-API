@@ -1,3 +1,5 @@
+import { getProxyUrl } from "./proxy.js";
+
 const sessions = new Map();
 
 function sessionKey(name, browser, os) {
@@ -9,7 +11,10 @@ async function getSession(name, browser, os) {
   let current = sessions.get(key);
   if (!current) {
     current = import("wreq-js")
-      .then(({ createSession }) => createSession({ browser, os }))
+      .then(({ createSession }) => {
+        const proxy = getProxyUrl();
+        return createSession({ browser, os, ...(proxy ? { proxy } : {}) });
+      })
       .catch((error) => {
         sessions.delete(key);
         throw error;
