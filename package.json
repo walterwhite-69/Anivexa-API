@@ -12,6 +12,7 @@
   "dependencies": {
     "dotenv": "^16.4.5",
     "playwright-core": "^1.63.0",
+    "socks": "^2.8.11",
     "undici": "^6.29.1",
     "wreq-js": "^3.2.0"
   }
