@@ -266,9 +266,28 @@ Copy `.env.example` to `.env` and fill in the values.
 | `UPSTASH_REDIS_REST_TOKEN` | — | From [upstash.com](https://upstash.com). Only used when `CACHE_ENABLED=true`. |
 | `DEFAULT_REDIS_TTL` | `900` | Seconds. Fallback expiry for Redis writes when a per-item TTL isn't computed. Most cache entries use their own smart TTLs based on anime status (finished/airing/etc.) — this is just the safety-net default. |
 | `PORT` | `4000` | Local dev server port (`server.js` only — ignored on Vercel/serverless). Change it if `4000` is already in use, then hit `http://localhost:PORT`. |
-| `COMPRESSION` | `false` | Set to `true` to compress JSON/HTML/CSS/SVG responses (`server.js` only — Vercel compresses at the edge). Uses Brotli when the client accepts it, otherwise gzip. |
-| `COMPRESSION_QUALITY` | `6` | Compression level. Clamped to 0–11 for Brotli and 1–9 for gzip. Only used when `COMPRESSION=true`. |
+| `COMPRESSION_ENABLED` | `true` | Compresses JSON/HTML/CSS/SVG responses with Brotli (falling back to gzip) when the client sends `Accept-Encoding`. Set to `false` if a reverse proxy or CDN already compresses, to avoid compressing twice. `server.js` only — Vercel compresses at the edge. |
+| `COMPRESSION_THRESHOLD_BYTES` | `1024` | Responses smaller than this are sent as-is. Only used when `COMPRESSION_ENABLED=true`. |
+| `CORS_ENABLED` | `true` | Set to `false` to turn off the central CORS layer in `server.js` / `api/index.js`. |
+| `CORS_ORIGIN` | `*` | Allowed origin(s). `*` allows any site. Or a comma-separated allow-list, e.g. `https://anivexa.app,http://localhost:3000`; only a matching `Origin` is echoed back, anything else gets no CORS headers. |
+| `PROXY_URL` | *(empty)* | Optional proxy URL: `socks5://[user:pass@]host:port`, `http://[user:pass@]host:port` or `https://host:port`. When set, every request the API makes to upstream providers goes through it, so providers see the proxy's IP instead of your server's. Leave empty to connect directly. Tested with [ur.io](https://ur.io/). |
+| `COMPRESSION_QUALITY` | `6` | Compression level. Clamped to 0–11 for Brotli and 1–9 for gzip. Only used when `COMPRESSION_ENABLED=true`. |
 On Vercel (or Railway/Render), set these as regular project environment variables instead of committing `.env`.
+
+#### Outbound proxy (`PROXY_URL`)
+
+- Covers both HTTP stacks in the project: regular `fetch` calls and the `wreq-js` sessions used by some providers.
+- Tested with [ur.io](https://ur.io/). Its proxy URLs look like `https://<token>.crisp.bringyours.com:7131`, with the access token inside the hostname.
+- **Supported types:** SOCKS5 (`socks5://`; `socks5h://` is treated the same), HTTP (`http://`) and HTTPS (`https://`). SOCKS4/4a are not supported, and the server refuses to start with one.
+- **SOCKS5 example:** `PROXY_URL=socks5://myuser:mypass@203.0.113.45:1080`. Hostnames are resolved by the proxy, so DNS lookups don't leak your IP. Leave out `user:pass@` if the proxy needs no login, and percent-encode special characters in the username or password (`@` → `%40`, `:` → `%3A`, `/` → `%2F`).
+- Many providers list separate HTTP and SOCKS5 ports for the same IP. Use the port that matches the scheme in your URL.
+- **Results depend on the proxy:** some providers may fail through certain proxies — datacenter IPs are often blocked, some sites are region-locked, rotating/shared IPs can be rate-limited, and slow proxies cause timeouts. If a provider only breaks with the proxy on, try a different proxy or region (residential IPs usually fare better), or leave `PROXY_URL` empty.
+- **Fails closed:** an invalid `PROXY_URL` stops the server at startup, and if the proxy is unreachable, requests fail instead of falling back to your real IP.
+- Local addresses and your Upstash Redis host always bypass the proxy.
+- Treat the URL as a secret: many proxy services put an access token in the hostname or `user:pass`. It is never logged, so set it in `.env` or your host's environment variables, not in code.
+- It only covers requests the API server makes. Stream URLs returned to your app are played by the viewer's device, which connects to those hosts directly.
+- Supported in `server.js` and Vercel's Node serverless entry (`api/index.js`). The edge entry (`api/handler.js`) can't use a proxy.
+- Run `npm run proxy:check` to compare your direct IP with the IP providers see through the proxy.
 
 ---
 
