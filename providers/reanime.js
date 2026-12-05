@@ -35,8 +35,8 @@ async function fetchAnimeDetail(animeId) {
   return res.json().catch(() => null);
 }
 __name(fetchAnimeDetail, "fetchAnimeDetail");
-// Extract AniList ID embedded in AniList CDN cover image URLs.
-// e.g. https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx16498-xxxx.jpg → 16498
+
+
 function extractAnilistIdFromCover(coverImage) {
   const urls = [coverImage?.extra_large, coverImage?.large, coverImage?.medium].filter(Boolean);
   for (const url of urls) {
@@ -66,8 +66,8 @@ async function resolveSeries(anilistId, ctx = {}) {
     }
   }));
 
-  // Fast pass: AniList CDN covers embed the AniList ID as bx{id}-*.
-  // Ignore empty aliases so a populated duplicate can be resolved in the detail pass.
+
+
   for (const [id, r] of candidates) {
     const coverId = extractAnilistIdFromCover(r.cover_image);
     if (coverId && coverId === Number(anilistId) && !reportsNoEpisodes(r)) {
@@ -87,8 +87,8 @@ async function resolveSeries(anilistId, ctx = {}) {
     }
   }
 
-  // Fallback: fetch detail pages only for candidates that had no AniList CDN cover
-  // (TMDB / MAL covers don't embed an ID we can read directly).
+
+
   const needsDetail = [...candidates.keys()].filter(
     (id) => extractAnilistIdFromCover(candidates.get(id)?.cover_image) === null
   );

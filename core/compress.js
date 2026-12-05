@@ -1,9 +1,9 @@
-// Response compression for the Node dev server (server.js).
-// Brotli when the client accepts it, gzip otherwise.
-//
-//   COMPRESSION_ENABLED=true  on by default; false/0/off/no turns it off
-//   COMPRESSION_QUALITY=6     Brotli 0-11 / gzip 1-9 (clamped per algorithm)
-//   COMPRESSION_THRESHOLD_BYTES=1024  bodies smaller than this are sent as-is
+
+
+
+
+
+
 import { brotliCompress, gzip, constants } from "node:zlib";
 import { promisify } from "node:util";
 
@@ -34,7 +34,7 @@ export function compressionQuality() {
   return Number.isFinite(value) ? value : DEFAULT_QUALITY;
 }
 
-// "gzip, br;q=0.8, *;q=0" -> "br" | "gzip" | null. Honors q=0 (refused).
+
 export function pickEncoding(header = "") {
   const weights = new Map();
   for (const part of String(header).split(",")) {
@@ -49,9 +49,9 @@ export function pickEncoding(header = "") {
   return null;
 }
 
-// Never throws: on any problem the original body is returned untouched.
-// `vary` is true whenever the response *could* differ by Accept-Encoding,
-// so shared caches keep compressed and plain copies apart.
+
+
+
 export async function compress({ acceptEncoding, method, status, contentType, contentEncoding, body }) {
   const plain = { body, encoding: null, vary: false };
   if (!compressionEnabled() || !COMPRESSIBLE.test(contentType ?? "")) return plain;
@@ -80,7 +80,7 @@ export async function compress({ acceptEncoding, method, status, contentType, co
   }
 }
 
-// Sets Content-Encoding / Vary / Content-Length on a node:http response.
+
 export function applyCompression(res, result) {
   if (result.vary) {
     const existing = String(res.getHeader("Vary") ?? "");

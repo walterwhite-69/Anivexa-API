@@ -151,8 +151,8 @@ async function searchFn(query, cache) {
     return [...await cache.get(key)];
   };
   const r1 = await cachedSearch(query);
-  // AnimeGG needs a plain alphanumeric token to surface all season variants.
-  // "Re:Zero" → 0 results; "ReZero" → all slugs including season-4.
+
+
   const compact = query.split(/\s+/)[0].replace(/[^a-zA-Z0-9]/g, "");
   if (compact.length >= 4 && compact.toLowerCase() !== query.toLowerCase()) {
     try {

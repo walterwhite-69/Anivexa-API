@@ -46,6 +46,7 @@ function hasCurrentProviders(data) {
     Object.prototype.hasOwnProperty.call(data, "animeheaven") &&
     Object.prototype.hasOwnProperty.call(data, "mmani") &&
     Object.prototype.hasOwnProperty.call(data, "pahenime") &&
+    Object.prototype.hasOwnProperty.call(data, "animesalt") &&
     Object.prototype.hasOwnProperty.call(data, "anihq");
 }
 
@@ -63,13 +64,14 @@ function resolveShared(anilistId, freshMedia = false) {
 }
 
 async function clearProviderCache(anilistId, media) {
-  for (const p of ["pahe", "manga", "anihq", "reanime", "anikoto", "animegg", "anizone", "aniwaves", "pahenime", "animeonsen", "anipm"]) {
+  for (const p of ["pahe", "manga", "anihq", "reanime", "anikoto", "animegg", "anizone", "aniwaves", "pahenime", "animesalt", "animeonsen", "anipm"]) {
     await delAsync(`epv:${p}:${anilistId}`);
     if (p === "reanime" || p === "anikoto") {
       await delAsync(`epv:${p}:v2:${anilistId}`);
     }
     await delAsync(`epv:match2:${p}:${anilistId}`);
   }
+  await delAsync(`epv:match4:animesalt:${anilistId}`);
   await delAsync(`np:anihq:v1:${anilistId}`);
   if (media?.idMal) {
     await delAsync(`jm:${media.idMal}`);

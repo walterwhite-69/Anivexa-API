@@ -2,9 +2,9 @@ import { getMedia } from '../core/anilist.js';
 import { extractMegaPlayDetails } from "../extractors/megaplay.js";
 import { buildTitleSearchQueries, buildTitles, decodeEntities, titleIdentityScore, titleMarkersConflict } from "../core/new-provider-utils.js";
 
-// AniKoto rotates domains (anikoto.cz -> anikototv.to -> anikototv.bz ...).
-// The old hosts keep serving as redirects, so resolve the live origin once and
-// never hardcode it in a regex again.
+
+
+
 const ANIKOTO_KNOWN_HOSTS = [
   "https://anikototv.bz",
   "https://anikototv.to",
@@ -94,7 +94,7 @@ function scoreCandidate(cand, primaryEn, primaryRom, synonyms) {
   if (normRom && candJpNorm === normRom) score += 800;
 
   const targetText = `${primaryEn || ""} ${primaryRom || ""} ${(synonyms || []).join(" ")}`.toLowerCase();
-  
+
   for (const mod of MODIFIERS) {
     const candHasMod = candNameNorm.includes(mod) || candSlugNorm.includes(mod);
     const targetHasMod = targetText.includes(mod);
@@ -121,9 +121,9 @@ function scoreCandidate(cand, primaryEn, primaryRom, synonyms) {
 }
 
 function parseSearchAnchors(html) {
-  // The result cards are <a class="name d-title" href=".../watch/<slug>/ep-N"
-  // data-jp="<native title>">Title</a>. Keep them as the primary source and
-  // only fall back to every /watch/ anchor when the card markup changes.
+
+
+
   const cards = [];
   const loose = [];
   for (const match of html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)) {
@@ -156,7 +156,7 @@ async function searchAnikoto(query) {
   try {
     searchHtml = await httpGet(`${base}/filter?keyword=${encodeURIComponent(query)}`, { Referer: `${base}/` });
   } catch (e) {
-    // A dead origin must re-resolve instead of poisoning every later request.
+
     if (/HTTP 4\d\d|HTTP 5\d\d/.test(e?.message ?? "")) {
       await anikotoBase({ force: true });
       searchHtml = await httpGet(`${anikotoBaseSync()}/filter?keyword=${encodeURIComponent(query)}`, { Referer: `${anikotoBaseSync()}/` });
@@ -166,7 +166,7 @@ async function searchAnikoto(query) {
   }
 
   let candidates = parseSearchAnchors(searchHtml);
-  // Prefer real titles; episode-number anchors from sidebars are pure noise.
+
   const titled = candidates.filter((c) => c.name && !/^\d+$/.test(c.name));
   if (titled.length) candidates = titled;
 

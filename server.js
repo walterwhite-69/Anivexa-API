@@ -92,7 +92,7 @@ const server = http.createServer(async (req, res) => {
       if (out.encoding && k === "content-length") continue;
       res.setHeader(k, v);
     }
-    applyCors(req, res); // re-assert: worker headers must not override CORS policy
+    applyCors(req, res);
     applyCompression(res, out);
     res.end(out.body);
   } catch (err) {
@@ -107,7 +107,7 @@ const server = http.createServer(async (req, res) => {
 try {
   await installGlobalProxy();
 } catch (err) {
-  // Refuse to start rather than silently connect directly and expose the real IP.
+
   console.error(`Proxy setup failed: ${err.message}`);
   process.exit(1);
 }

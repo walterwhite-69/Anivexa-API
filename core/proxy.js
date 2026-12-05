@@ -1,22 +1,22 @@
-// Optional outbound proxy.
-//
-// Set PROXY_URL and every request this server makes to upstream providers goes
-// through it, so providers see the proxy's IP instead of the server's. Leave it
-// empty to connect directly.
-//
-// Supported schemes:
-//   socks5://[user:pass@]host:port   SOCKS5 (hostnames are resolved by the proxy)
-//   socks5h://[user:pass@]host:port  same as socks5:// (kept for compatibility)
-//   http://  / https://              HTTP(S) proxy (CONNECT tunnelling)
-// SOCKS4 is not supported.
-//
-// Two HTTP stacks are in use, and both are covered:
-//   - global fetch()  -> routed by installGlobalProxy() below (undici dispatcher)
-//   - wreq-js         -> core/wreq.js reads getProxyUrl() when it creates a session
-//
-// Fail-closed on purpose: an invalid PROXY_URL throws at startup, and if the proxy is
-// down, requests fail instead of silently falling back to a direct connection
-// (which would expose the real IP).
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 let cachedRaw;
 let cachedUrl = null;
@@ -25,9 +25,9 @@ let installing = null;
 const SOCKS_PROTOCOLS = new Set(["socks5:", "socks5h:"]);
 const HTTP_PROTOCOLS = new Set(["http:", "https:"]);
 
-// Returns the proxy URL to use, or null when PROXY_URL is unset.
-// socks5:// is normalised to socks5h:// so wreq-js also resolves hostnames on the
-// proxy side (otherwise it would look them up locally and leak the DNS query).
+
+
+
 export function getProxyUrl() {
   const raw = (process.env.PROXY_URL ?? "").trim();
   if (raw === cachedRaw) return cachedUrl;
@@ -60,15 +60,15 @@ export function getProxyUrl() {
   return cachedUrl;
 }
 
-// Hosts that must never go through the proxy: local traffic and the Redis cache
-// (no reason to send cache reads/writes through a metered proxy).
+
+
 function bypassHosts() {
   const hosts = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
   try {
     const redis = process.env.UPSTASH_REDIS_REST_URL;
     if (redis) hosts.add(new URL(redis).hostname.toLowerCase());
   } catch {
-    /* ignore a malformed Redis URL here; smartcache reports it */
+
   }
   return hosts;
 }
@@ -81,9 +81,9 @@ const decode = (value) => {
   }
 };
 
-// undici `connect` function that opens each connection through a SOCKS5 proxy,
-// then upgrades to TLS for https:// targets. The destination hostname is sent to the
-// proxy as a name (not resolved here), so DNS happens on the proxy side.
+
+
+
 async function createSocksConnector(proxyUrl) {
   const { buildConnector } = await import("undici");
   const { SocksClient } = await import("socks");
@@ -111,7 +111,7 @@ async function createSocksConnector(proxyUrl) {
     })
       .then(({ socket }) => {
         if (!isHttps) return callback(null, socket);
-        // TLS over the SOCKS tunnel, with the real target as SNI / certificate name.
+
         tlsConnect({ ...opts, httpSocket: socket }, (err, tlsSocket) => {
           if (err) socket.destroy();
           callback(err, tlsSocket);
@@ -121,9 +121,9 @@ async function createSocksConnector(proxyUrl) {
   };
 }
 
-// Route all global fetch() calls through the proxy. Idempotent; a no-op when
-// PROXY_URL is unset. Call once at startup (server.js) or before the first
-// request (serverless handler).
+
+
+
 export function installGlobalProxy() {
   if (installing) return installing;
 
@@ -138,7 +138,7 @@ export function installGlobalProxy() {
       ? new Agent({ connect: await createSocksConnector(url) })
       : new ProxyAgent(url);
 
-    // Sends each request through the proxy unless its host is on the bypass list.
+
     class ProxyRouter extends Dispatcher {
       constructor(proxiedAgent, bypass) {
         super();
@@ -151,7 +151,7 @@ export function installGlobalProxy() {
         try {
           host = new URL(String(opts.origin)).hostname.toLowerCase();
         } catch {
-          /* unknown origin -> use the proxy (fail closed) */
+
         }
         const target = this.bypass.has(host) ? this.direct : this.proxied;
         return target.dispatch(opts, handler);
@@ -166,12 +166,12 @@ export function installGlobalProxy() {
 
     setGlobalDispatcher(new ProxyRouter(proxied, bypassHosts()));
 
-    // Never print the full URL: it can contain credentials or an access token.
+
     console.log(`Outbound proxy enabled (${protocol}//…${port ? ":" + port : ""}) — credentials hidden`);
     return true;
   })();
 
-  // Allow a retry if setup failed, rather than caching the rejection forever.
+
   installing.catch(() => {
     installing = null;
   });

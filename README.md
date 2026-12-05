@@ -27,7 +27,7 @@ A single API that aggregates anime episode lists and streaming links from multip
 
 ## Providers
 
-Fourteen providers are wired into the API. Coverage and stream availability vary by title and upstream site conditions.
+Fifteen providers are wired into the API. Coverage and stream availability vary by title and upstream site conditions.
 
 | Provider | Highlights |
 |---|---|
@@ -38,7 +38,8 @@ Fourteen providers are wired into the API. Coverage and stream availability vary
 | **AnimeNoSub** | Sub and dub episodes |
 | **AniZone** | Sub, HLS, and subtitles |
 | **AniWaves** | HLS, MP4, and embed fallbacks |
-| **Pahenime** | AniList-ID-verified catalog; sub/dub player embeds |
+| **Pahenime** | AniList-ID-verified catalog; decoded HLS and player embed |
+| **AnimeSalt** | Season-aware matching; Ravok HLS and language-specific server embeds |
 | **Kickassanime** | Fuzzy title matching |
 | **AnimeDunya** | MAL-backed; sub, HLS, and subtitles |
 | **AnimeOnsen** | AniList/MAL matching; sub, DASH, and subtitles |
@@ -48,26 +49,7 @@ Fourteen providers are wired into the API. Coverage and stream availability vary
 
 ---
 
-## Local provider and extractor tests
-
-The repository includes deterministic fixtures and a live integration test that calls your running local API over HTTP. Start the API in one terminal and run the tests from a second terminal. Live cases are listed per provider in [`scripts/provider-cases.json`](scripts/provider-cases.json); override them with an AniList ID when you want to compare providers against the same title.
-
-```bash
-npm test
-npm start
-# In another terminal:
-npm run test:providers
-```
-
-The live test checks provider episode catalogs, a selected watch route per provider, registered embed extractors, and returned HLS, DASH, or media sources. It reports the watch API status separately from playback verification, validates manifests or a bounded media response, and reports whether a returned FlixCloud playlist key decrypts its manifest. It uses the configured AniList ID for each provider by default; pass another title, select providers, or change the API origin:
-
-```bash
-npm run test:providers -- --anime-id 113415
-npm run test:providers -- --anime-id 113415 --provider reanime,anihq
-npm run test:providers -- --origin http://localhost:4000
-```
-
-The report separates provider errors from titles with no matching episodes. A provider with no match is skipped for that title. Authenticated stream URLs are reported as protected because the test does not forward authorization or cookie headers. Upstream availability can vary by network and time, so the configured IDs are reproducible test inputs rather than guarantees of current playback.
+### Provider routes
 
 | Provider | API route name |
 |---|---|
@@ -79,6 +61,7 @@ The report separates provider errors from titles with no matching episodes. A pr
 | AniZone | `anizone` |
 | AniWaves | `aniwaves` |
 | Pahenime | `pahenime` |
+| AnimeSalt | `animesalt` |
 | Kickassanime | `kaa` |
 | AnimeDunya | `animedunya` |
 | AnimeOnsen | `animeonsen` |
@@ -86,7 +69,7 @@ The report separates provider errors from titles with no matching episodes. A pr
 | AnimeHeaven | `animeheaven` |
 | MMani | `mmani` |
 
-The shared extractor inventory and deterministic fixture coverage are:
+### Embed extractors
 
 | Extractor | Coverage |
 |---|---|
@@ -270,14 +253,14 @@ Copy `.env.example` to `.env` and fill in the values.
 | `COMPRESSION_THRESHOLD_BYTES` | `1024` | Responses smaller than this are sent as-is. Only used when `COMPRESSION_ENABLED=true`. |
 | `CORS_ENABLED` | `true` | Set to `false` to turn off the central CORS layer in `server.js` / `api/index.js`. |
 | `CORS_ORIGIN` | `*` | Allowed origin(s). `*` allows any site. Or a comma-separated allow-list, e.g. `https://anivexa.app,http://localhost:3000`; only a matching `Origin` is echoed back, anything else gets no CORS headers. |
-| `PROXY_URL` | *(empty)* | Optional proxy URL: `socks5://[user:pass@]host:port`, `http://[user:pass@]host:port` or `https://host:port`. When set, every request the API makes to upstream providers goes through it, so providers see the proxy's IP instead of your server's. Leave empty to connect directly. Tested with [ur.io](https://ur.io/). |
+| `PROXY_URL` | *(empty)* | Optional proxy URL: `socks5://[user:pass@]host:port`, `http://[user:pass@]host:port` or `https://host:port`. When set, every request the API makes to upstream providers goes through it, so providers see the proxy's IP instead of your server's. Leave empty to connect directly. [ur.io](https://ur.io/) proxy URLs use a token in the hostname. |
 | `COMPRESSION_QUALITY` | `6` | Compression level. Clamped to 0–11 for Brotli and 1–9 for gzip. Only used when `COMPRESSION_ENABLED=true`. |
 On Vercel (or Railway/Render), set these as regular project environment variables instead of committing `.env`.
 
 #### Outbound proxy (`PROXY_URL`)
 
 - Covers both HTTP stacks in the project: regular `fetch` calls and the `wreq-js` sessions used by some providers.
-- Tested with [ur.io](https://ur.io/). Its proxy URLs look like `https://<token>.crisp.bringyours.com:7131`, with the access token inside the hostname.
+- [ur.io](https://ur.io/) proxy URLs look like `https://<token>.crisp.bringyours.com:7131`, with the access token inside the hostname.
 - **Supported types:** SOCKS5 (`socks5://`; `socks5h://` is treated the same), HTTP (`http://`) and HTTPS (`https://`). SOCKS4/4a are not supported, and the server refuses to start with one.
 - **SOCKS5 example:** `PROXY_URL=socks5://myuser:mypass@203.0.113.45:1080`. Hostnames are resolved by the proxy, so DNS lookups don't leak your IP. Leave out `user:pass@` if the proxy needs no login, and percent-encode special characters in the username or password (`@` → `%40`, `:` → `%3A`, `/` → `%2F`).
 - Many providers list separate HTTP and SOCKS5 ports for the same IP. Use the port that matches the scheme in your URL.
@@ -287,7 +270,6 @@ On Vercel (or Railway/Render), set these as regular project environment variable
 - Treat the URL as a secret: many proxy services put an access token in the hostname or `user:pass`. It is never logged, so set it in `.env` or your host's environment variables, not in code.
 - It only covers requests the API server makes. Stream URLs returned to your app are played by the viewer's device, which connects to those hosts directly.
 - Supported in `server.js` and Vercel's Node serverless entry (`api/index.js`). The edge entry (`api/handler.js`) can't use a proxy.
-- Run `npm run proxy:check` to compare your direct IP with the IP providers see through the proxy.
 
 ---
 
@@ -300,6 +282,8 @@ On Vercel (or Railway/Render), set these as regular project environment variable
 ## Contributing
 
 > **Only request providers that self-host their content. No scrapers of third-party sites.**
+
+See [CONTRIBUTION.md](CONTRIBUTION.md) for contribution guidelines.
 
 Got a provider you'd like added? Open an issue.
 

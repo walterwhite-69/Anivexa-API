@@ -4,7 +4,7 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Anivexa API — Docs</title>
-  <meta name="description" content="Anivexa API documentation — a unified anime streaming aggregator API with 14 providers, AniList ID mapping, and guarded fuzzy matching."/>
+  <meta name="description" content="Anivexa API documentation — a unified anime streaming aggregator API with 15 providers, AniList ID mapping, and guarded fuzzy matching."/>
   <link rel="icon" type="image/svg+xml" href="logo.svg"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -62,6 +62,7 @@
         <a class="nav-item" href="#watch-anizone"><span class="method">GET</span>AniZone</a>
         <a class="nav-item" href="#watch-aniwaves"><span class="method">GET</span>AniWaves</a>
         <a class="nav-item" href="#watch-pahenime"><span class="method">GET</span>Pahenime</a>
+        <a class="nav-item" href="#watch-animesalt"><span class="method">GET</span>AnimeSalt</a>
         <a class="nav-item" href="#watch-kaa"><span class="method">GET</span>KickAssAnime</a>
         <a class="nav-item" href="#watch-animedunya"><span class="method">GET</span>AnimeDunya</a>
         <a class="nav-item" href="#watch-animeonsen"><span class="method">GET</span>AnimeOnsen</a>
@@ -79,7 +80,7 @@
     <section class="section section-hero" id="overview">
       <img src="logo.svg" alt="Anivexa" class="hero-logo"/>
       <h1>Anivexa API</h1>
-      <p>A unified anime streaming aggregator API. Resolve episode lists and stream sources across 14 providers using a single AniList ID, with title and installment checks for fuzzy-search catalogs.</p>
+      <p>A unified anime streaming aggregator API. Resolve episode lists and stream sources across 15 providers using a single AniList ID, with title and installment checks for fuzzy-search catalogs.</p>
       <div class="callout">
         <span class="callout-icon">💡</span>
         <span>All endpoints are read-only. No authentication required. All responses are JSON with CORS headers included.</span>
@@ -100,7 +101,7 @@
 
     <section class="section" id="providers-ref">
       <h2>Providers</h2>
-      <p>Fourteen providers are available. They resolve from AniList IDs; fuzzy-search catalogs validate titles and installment markers before selecting a match.</p>
+      <p>Fifteen providers are available. They resolve from AniList IDs; fuzzy-search catalogs validate titles and installment markers before selecting a match.</p>
       <div class="provider-grid">
         <div class="provider-card" style="--i:0"><div class="provider-name">anihq</div><div class="provider-meta">AniHQ</div></div>
         <div class="provider-card" style="--i:1"><div class="provider-name">reanime</div><div class="provider-meta">Reanime</div></div>
@@ -116,6 +117,7 @@
         <div class="provider-card" style="--i:15"><div class="provider-name">anipm</div><div class="provider-meta">Ani.pm</div></div>
         <div class="provider-card" style="--i:16"><div class="provider-name">animeheaven</div><div class="provider-meta">AnimeHeaven</div></div>
         <div class="provider-card" style="--i:17"><div class="provider-name">mmani</div><div class="provider-meta">MMani</div></div>
+        <div class="provider-card" style="--i:18"><div class="provider-name">animesalt</div><div class="provider-meta">AnimeSalt</div></div>
       </div>
     </section>
 
@@ -424,13 +426,35 @@
           <a class="try-btn" href="/watch/pahenime/16498/sub/pahenime-1" target="_blank">Try it ↗</a>
         </div>
         <div class="endpoint-body">
-          <p class="endpoint-desc">Returns the player embed and the selected HLS source when available. Pahenime wraps its manifest and fMP4 segments in image responses; the HLS entry includes the detected wrapper offsets and is not ordinary HLS for generic players.</p>
+          <p class="endpoint-desc">Returns the player embed and a standard HLS manifest when available. The API unwraps Pahenime's image-wrapped manifest and fMP4 segments for regular HLS players.</p>
           <table class="params-table">
             <thead><tr><th>Parameter</th><th>Type</th><th>Description</th></tr></thead>
             <tbody>
               <tr><td class="param-name">:id</td><td class="param-type">integer</td><td class="param-desc">AniList media ID</td></tr>
               <tr><td class="param-name">sub|dub</td><td class="param-type">string</td><td class="param-desc">Audio track preference</td></tr>
               <tr><td class="param-name">:ep</td><td class="param-type">integer</td><td class="param-desc">Episode number</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="watch-animesalt">
+      <h2>AnimeSalt</h2>
+      <div class="endpoint">
+        <div class="endpoint-head">
+          <span class="method-pill get">GET</span>
+          <span class="endpoint-path">/watch/animesalt/<span class="param">:id</span>/<span class="param">sub|dub</span>/animesalt-<span class="param">:episodeSlug</span></span>
+          <a class="try-btn" href="/watch/animesalt/16498/sub/animesalt-attack-on-titan-1x1" target="_blank">Try it ↗</a>
+        </div>
+        <div class="endpoint-body">
+          <p class="endpoint-desc">Returns available server embeds and Ravok HLS. Sub selects Japanese audio; dub exposes every available non-Japanese track, labeled by language.</p>
+          <table class="params-table">
+            <thead><tr><th>Parameter</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td class="param-name">:id</td><td class="param-type">integer</td><td class="param-desc">AniList media ID</td></tr>
+              <tr><td class="param-name">sub|dub</td><td class="param-type">string</td><td class="param-desc">Japanese audio or available non-Japanese tracks</td></tr>
+              <tr><td class="param-name">:episodeSlug</td><td class="param-type">string</td><td class="param-desc">Episode slug returned by the AnimeSalt episode list</td></tr>
             </tbody>
           </table>
         </div>

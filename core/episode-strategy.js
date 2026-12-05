@@ -16,6 +16,7 @@ import { getEpisodes as animeonsenEpisodes } from "../providers/animeonsen.js";
 import { getEpisodes as anipmEpisodes } from "../providers/anipm.js";
 import { getEpisodes as animeheavenEpisodes } from "../providers/animeheaven.js";
 import { getEpisodes as mmaniEpisodes } from "../providers/mmani.js";
+import { getEpisodes as animesaltEpisodes } from "../providers/animesalt.js";
 const inflight  = new Map();
 const bgRunning = new Set();
 
@@ -90,6 +91,7 @@ const PROVIDER_ALIASES = {
   anipm: "anipm",
   animeheaven: "animeheaven",
   mmani: "mmani",
+  animesalt: "animesalt",
 };
 
 export function resolveProviders(rawNames) {
@@ -119,6 +121,7 @@ function providerFns(anilistId, status, ctx) {
     anipm: () => withCache(`epv:match3:anipm:${anilistId}`, status, () => anipmEpisodes(anilistId, ctx)),
     animeheaven: () => withCache(`epv:match1:animeheaven:${anilistId}`, status, () => animeheavenEpisodes(anilistId, ctx)),
     mmani: () => withCache(`epv:match1:mmani:${anilistId}`, status, () => mmaniEpisodes(anilistId, ctx)),
+    animesalt: () => withCache(`epv:match4:animesalt:${anilistId}`, status, () => animesaltEpisodes(anilistId, ctx)),
   };
 }
 
@@ -141,7 +144,7 @@ export async function buildEpisodesWithCache(anilistId, media, anizip) {
   const status = media?.status ?? "RELEASING";
   const ctx = { media, anizip, maxPages: undefined };
 
-  const [anihq, reanime, anikoto, animegg, animenosub, anizone, aniwaves, pahenime, kaa, animedunya, animeonsen, anipm, animeheaven, mmani] = await Promise.all([
+  const [anihq, reanime, anikoto, animegg, animenosub, anizone, aniwaves, pahenime, kaa, animedunya, animeonsen, anipm, animeheaven, mmani, animesalt] = await Promise.all([
     safe("anihq",      () => withCache(`epv:match4:anihq:${anilistId}`,      status, () => anihqEpisodes(anilistId, ctx))),
     safe("reanime",    () => withCache(`epv:match4:reanime:${anilistId}`,    status, () => reanimeEpisodes(anilistId, ctx))),
     safe("anikoto",    () => withCache(`epv:match4:anikoto:${anilistId}`,    status, () => anikotoEpisodes(anilistId, ctx))),
@@ -156,6 +159,7 @@ export async function buildEpisodesWithCache(anilistId, media, anizip) {
     safe("anipm",      () => withCache(`epv:match3:anipm:${anilistId}`,      status, () => anipmEpisodes(anilistId, ctx))),
     safe("animeheaven", () => withCache(`epv:match1:animeheaven:${anilistId}`, status, () => animeheavenEpisodes(anilistId, ctx))),
     safe("mmani",      () => withCache(`epv:match1:mmani:${anilistId}`,      status, () => mmaniEpisodes(anilistId, ctx))),
+    safe("animesalt",  () => withCache(`epv:match4:animesalt:${anilistId}`, status, () => animesaltEpisodes(anilistId, ctx))),
   ]);
 
   return {
@@ -173,5 +177,6 @@ export async function buildEpisodesWithCache(anilistId, media, anizip) {
     anipm:       anipm.ok       ? anipm.data       : { error: anipm.error,       stack: anipm.stack },
     animeheaven: animeheaven.ok ? animeheaven.data : { error: animeheaven.error, stack: animeheaven.stack },
     mmani:       mmani.ok       ? mmani.data       : { error: mmani.error,       stack: mmani.stack },
+    animesalt:   animesalt.ok   ? animesalt.data   : { error: animesalt.error,   stack: animesalt.stack },
   };
 }

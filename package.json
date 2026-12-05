@@ -4,10 +4,7 @@
   "type": "module",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js",
-    "test": "node --test",
-    "test:providers": "node scripts/provider-check.js",
-    "proxy:check": "node scripts/proxy-check.js"
+    "start": "node server.js"
   },
   "dependencies": {
     "dotenv": "^16.4.5",

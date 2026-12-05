@@ -13,20 +13,20 @@ import {
 } from "../core/new-provider-utils.js";
 import { get, set, isFresh, SHOW_IDENTITY_TTL } from "../core/smartcache.js";
 
-// AnimeHeaven is not behind Cloudflare, so plain fetch is enough here (no wreq
-// fingerprinting needed). It only publishes sub streams as direct MP4 files.
+
+
 const BASE = "https://animeheaven.me";
 const REQUEST_TIMEOUT_MS = 20_000;
 const SEARCH_CACHE_TTL = 2 * 60_000;
 
-// ---------------------------------------------------------------------------
-// HTTP + cookies
-// ---------------------------------------------------------------------------
 
-// gate.php can be session-bound and fetch() does not persist Set-Cookie on its
-// own, so keep the site's first-party cookies and send them back on gate
-// requests. The per-episode `key` cookie is added per request and is never
-// stored in the jar, so concurrent watch requests cannot clobber each other.
+
+
+
+
+
+
+
 const cookieJar = new Map();
 
 function captureCookies(response) {
@@ -76,11 +76,11 @@ async function heavenFetch(path, { params, headers = {}, key } = {}) {
   return body;
 }
 
-// ---------------------------------------------------------------------------
-// HTML parsing (exported for tests)
-// ---------------------------------------------------------------------------
 
-// Matches an opening tag's attribute text even when a quoted value contains ">".
+
+
+
+
 const ATTRS = `((?:[^>"']|"[^"]*"|'[^']*')*)`;
 
 function attribute(attributes, name) {
@@ -123,8 +123,8 @@ export function parseEpisodes(html) {
     const text = stripTags(inner);
     const attrs = [attribute(attributes, "onmouseover"), attribute(attributes, "onclick"), attribute(attributes, "href")].join(" ");
 
-    // The site has changed its episode-link markup/quoting over time, so look
-    // at episode-looking anchors broadly and accept both quote styles.
+
+
     if (!/(?:gate[ha]\s*\(|gate\.php|episode)/i.test(`${attrs} ${text}`)) continue;
 
     const key = attrs.match(/gate[ha]\s*\(\s*["']([^"']+)["']/i)?.[1]
@@ -139,8 +139,8 @@ export function parseEpisodes(html) {
     if (!key || !rawNum) continue;
 
     const number = Number(rawNum.replace(/^0+(\d)/, "$1"));
-    // Fractional entries (recaps such as "12.5") cannot be mapped onto AniList
-    // numbering, so only whole episodes are exposed.
+
+
     if (!Number.isInteger(number)) continue;
 
     episodes.push({ number, title: `Episode ${number}`, key: decodeKey(key), hasSub: true, hasDub: false });
@@ -152,8 +152,8 @@ export function parseEpisodes(html) {
     .filter((episode) => seen.has(episode.number) ? false : (seen.add(episode.number), true));
 }
 
-// gate.php sometimes returns AnimeHeaven's short placeholder player instead of
-// the requested episode. That must never be exposed as if it were a stream.
+
+
 export function parseGateSources(html) {
   if (/watch\s+episode\s+on\s+animeheaven\.me/i.test(stripTags(html))) return null;
   const sources = [];
@@ -165,7 +165,7 @@ export function parseGateSources(html) {
     }
   }
   const unique = [...new Set(sources)];
-  // Prefer an explicit MP4 source, then keep the rest in page order.
+
   return unique.sort((a, b) => Number(/\.mp4(?:$|\?)/i.test(b)) - Number(/\.mp4(?:$|\?)/i.test(a)));
 }
 
@@ -175,10 +175,10 @@ function absoluteUrl(value) {
   return /^https?:\/\//i.test(href) ? href : "";
 }
 
-// The gate page also carries a "Download Episode N" anchor
-// (`<a href=".../video.mp4?<token>&d"><div onclick="dwn()">Download Episode 1</div></a>`).
-// Only anchors that are labelled as downloads (or wired to dwn()) with an
-// absolute URL are returned, so navigation links are never mistaken for files.
+
+
+
+
 export function parseGateDownloads(html) {
   if (/watch\s+episode\s+on\s+animeheaven\.me/i.test(stripTags(html))) return [];
   const downloads = [];
@@ -193,8 +193,8 @@ export function parseGateDownloads(html) {
   return downloads.filter((download) => seen.has(download.url) ? false : (seen.add(download.url), true));
 }
 
-// The download link is the stream URL plus a trailing `&d` flag, so compare
-// without it to pair each stream with its download.
+
+
 function downloadKey(url) {
   return String(url).replace(/[?&]d$/, "");
 }
@@ -202,15 +202,15 @@ function downloadKey(url) {
 export function pairDownloads(sources, downloads) {
   return sources.map((url) => {
     const match = downloads.find((download) => downloadKey(download.url) === downloadKey(url))
-      // A single stream with a single download link is the same file.
+
       ?? (sources.length === 1 && downloads.length === 1 ? downloads[0] : undefined);
     return match?.url;
   });
 }
 
-// ---------------------------------------------------------------------------
-// Upstream calls
-// ---------------------------------------------------------------------------
+
+
+
 
 const searchCache = new Map();
 
@@ -218,7 +218,7 @@ function cachedSearch(query) {
   const key = String(query).trim().replace(/\s+/g, " ").toLowerCase();
   const cached = searchCache.get(key);
   if (cached && cached.expiresAt > Date.now()) return cached.promise.then((results) => results.map((result) => ({ ...result })));
-  // The promise is cached immediately so concurrent identical searches coalesce.
+
   const promise = heavenFetch("/fastsearch.php", { params: { xhr: 1, s: query }, headers: { Accept: "text/html,*/*" } })
     .then(parseSearchResults);
   promise.catch(() => { if (searchCache.get(key)?.promise === promise) searchCache.delete(key); });
@@ -230,8 +230,8 @@ function cachedSearch(query) {
 async function search(query) {
   let results = await cachedSearch(query);
   if (!results.length) {
-    // The fast search can tokenize spaced titles unexpectedly: "DAN DA DAN"
-    // finds nothing while "DANDADAN" does. Retry with compact/apostrophe-free forms.
+
+
     const compact = query.toLowerCase().replace(/[^a-z0-9]/g, "");
     const noApostrophes = query.replace(/[’']s\b/gi, "").replace(/[’']/g, "");
     const variants = [noApostrophes, compact].filter((variant, index, all) =>
@@ -241,9 +241,9 @@ async function search(query) {
       if (results.length) break;
     }
   }
-  // The anime id is an opaque token, so expose a title-derived slug to the
-  // shared matcher (digits in a random id would skew its season heuristics)
-  // and carry the real id alongside it.
+
+
+
   const bySlug = new Map();
   for (const result of results) {
     const slug = slugify(result.title) || result.id;
@@ -253,8 +253,8 @@ async function search(query) {
 }
 
 async function scrapeSeries(animeId) {
-  // The id is the bare query string (`anime.php?<id>`), so it is appended raw
-  // rather than passed through URLSearchParams, which would add a trailing "=".
+
+
   return parseEpisodes(await heavenFetch(`/anime.php?${animeId}`));
 }
 
@@ -274,12 +274,12 @@ async function fetchGateSources(key, referer = `${BASE}/`) {
   return sources ? { sources, downloads: parseGateDownloads(html) } : null;
 }
 
-// ---------------------------------------------------------------------------
-// Matching + API surface
-// ---------------------------------------------------------------------------
 
-// AnimeHeaven lists dubs as separate entries; this provider is sub-only, so a
-// dub entry must never be matched as the main series.
+
+
+
+
+
 function isDubEntry(candidate) {
   return /(?:^|[-\s(])dub(?:bed)?(?:$|[-\s)])/i.test(`${candidate.slug} ${candidate.title ?? ""}`);
 }
@@ -349,8 +349,8 @@ async function handleWatch(anilistId, audio, epNum, ctx = {}) {
   if (audio !== "sub") return json({ error: "AnimeHeaven only provides sub streams" }, 404);
   const series = await resolveSeries(anilistId, ctx);
   const providerEp = series.mode === "offset" ? Number(epNum) + series.offset : Number(epNum);
-  // Always re-read the anime page right before the gate request: the episode
-  // keys and the session cookies they belong to are then as fresh as possible.
+
+
   const episodes = await scrapeSeries(series.id);
   const ep = episodes.find((episode) => episode.number === providerEp);
   if (!ep) return json({ error: `AnimeHeaven episode ${providerEp} not found` }, 404);

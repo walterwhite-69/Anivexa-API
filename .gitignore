@@ -5,3 +5,5 @@ providers/2dhive.js
 extractors/babastream.js
 local-only-providers/
 providers/mkissa.js
+/test/
+/scripts/
