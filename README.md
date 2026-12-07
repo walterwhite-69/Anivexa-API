@@ -283,7 +283,7 @@ On Vercel (or Railway/Render), set these as regular project environment variable
 
 > **Only request providers that self-host their content. No scrapers of third-party sites.**
 
-See [CONTRIBUTION.md](CONTRIBUTION.md) for contribution guidelines.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines.
 
 Got a provider you'd like added? Open an issue.
 
