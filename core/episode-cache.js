@@ -40,7 +40,7 @@ function latestEpisodeFromResponse(data) {
 function hasCurrentProviders(data) {
   return data &&
     Object.prototype.hasOwnProperty.call(data, "anizone") &&
-    Object.prototype.hasOwnProperty.call(data, "aniwaves") &&
+    !Object.prototype.hasOwnProperty.call(data, "aniwaves") &&
     Object.prototype.hasOwnProperty.call(data, "animeonsen") &&
     Object.prototype.hasOwnProperty.call(data, "anipm") &&
     Object.prototype.hasOwnProperty.call(data, "animeheaven") &&
@@ -64,7 +64,7 @@ function resolveShared(anilistId, freshMedia = false) {
 }
 
 async function clearProviderCache(anilistId, media) {
-  for (const p of ["pahe", "manga", "anihq", "reanime", "anikoto", "animegg", "anizone", "aniwaves", "pahenime", "animesalt", "animeonsen", "anipm"]) {
+  for (const p of ["pahe", "manga", "anihq", "reanime", "anikoto", "animegg", "anizone", "pahenime", "animesalt", "animeonsen", "anipm"]) {
     await delAsync(`epv:${p}:${anilistId}`);
     if (p === "reanime" || p === "anikoto") {
       await delAsync(`epv:${p}:v2:${anilistId}`);

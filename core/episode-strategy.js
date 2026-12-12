@@ -8,7 +8,6 @@ import { getEpisodes as anikotoEpisodes } from "../providers/anikoto.js";
 import { getEpisodes as animeggEpisodes } from "../providers/animegg.js";
 import { getEpisodes as animenosubEpisodes } from "../providers/animenosub.js";
 import { getEpisodes as anizoneEpisodes } from "../providers/anizone.js";
-import { getEpisodes as aniwavesEpisodes } from "../providers/aniwaves.js";
 import { getEpisodes as pahenimeEpisodes } from "../providers/pahenime.js";
 import { getEpisodes as kaaEpisodes    } from "../providers/kickassanime.js";
 import { getEpisodes as animedunyaEpisodes } from "../providers/animedunya.js";
@@ -83,7 +82,6 @@ const PROVIDER_ALIASES = {
   animegg:  "animegg",
   animenosub: "animenosub",
   anizone: "anizone",
-  aniwaves: "aniwaves",
   pahenime: "pahenime",
   kaa:    "kaa",
   animedunya: "animedunya",
@@ -113,7 +111,6 @@ function providerFns(anilistId, status, ctx) {
     animegg:  () => withCache(`epv:match4:animegg:${anilistId}`, status, () => animeggEpisodes(anilistId, ctx)),
     animenosub: () => withCache(`epv:match4:animenosub:${anilistId}`, status, () => animenosubEpisodes(anilistId, ctx)),
     anizone: () => withCache(`epv:match4:anizone:${anilistId}`, status, () => anizoneEpisodes(anilistId, ctx)),
-    aniwaves: () => withCache(`epv:match4:aniwaves:${anilistId}`, status, () => aniwavesEpisodes(anilistId, ctx)),
     pahenime: () => withCache(`epv:match4:pahenime:${anilistId}`, status, () => pahenimeEpisodes(anilistId, ctx)),
     kaa:    () => withCache(`epv:match4:kaa:${anilistId}`, status, () => kaaEpisodes(anilistId, ctx)),
     animedunya: () => withCache(`epv:animedunya:${anilistId}`, status, () => animedunyaEpisodes(anilistId, ctx)),
@@ -144,14 +141,13 @@ export async function buildEpisodesWithCache(anilistId, media, anizip) {
   const status = media?.status ?? "RELEASING";
   const ctx = { media, anizip, maxPages: undefined };
 
-  const [anihq, reanime, anikoto, animegg, animenosub, anizone, aniwaves, pahenime, kaa, animedunya, animeonsen, anipm, animeheaven, mmani, animesalt] = await Promise.all([
+  const [anihq, reanime, anikoto, animegg, animenosub, anizone, pahenime, kaa, animedunya, animeonsen, anipm, animeheaven, mmani, animesalt] = await Promise.all([
     safe("anihq",      () => withCache(`epv:match4:anihq:${anilistId}`,      status, () => anihqEpisodes(anilistId, ctx))),
     safe("reanime",    () => withCache(`epv:match4:reanime:${anilistId}`,    status, () => reanimeEpisodes(anilistId, ctx))),
     safe("anikoto",    () => withCache(`epv:match4:anikoto:${anilistId}`,    status, () => anikotoEpisodes(anilistId, ctx))),
     safe("animegg",    () => withCache(`epv:match4:animegg:${anilistId}`,    status, () => animeggEpisodes(anilistId, ctx))),
     safe("animenosub", () => withCache(`epv:match4:animenosub:${anilistId}`, status, () => animenosubEpisodes(anilistId, ctx))),
     safe("anizone",    () => withCache(`epv:match4:anizone:${anilistId}`,    status, () => anizoneEpisodes(anilistId, ctx))),
-    safe("aniwaves",   () => withCache(`epv:match4:aniwaves:${anilistId}`,   status, () => aniwavesEpisodes(anilistId, ctx))),
     safe("pahenime",   () => withCache(`epv:match4:pahenime:${anilistId}`, status, () => pahenimeEpisodes(anilistId, ctx))),
     safe("kaa",        () => withCache(`epv:match4:kaa:${anilistId}`,        status, () => kaaEpisodes(anilistId, ctx))),
     safe("animedunya", () => withCache(`epv:animedunya:${anilistId}`, status, () => animedunyaEpisodes(anilistId, ctx))),
@@ -169,7 +165,6 @@ export async function buildEpisodesWithCache(anilistId, media, anizip) {
     animegg:     animegg.ok     ? animegg.data     : { error: animegg.error,     stack: animegg.stack },
     animenosub:  animenosub.ok  ? animenosub.data  : { error: animenosub.error,  stack: animenosub.stack },
     anizone:     anizone.ok     ? anizone.data     : { error: anizone.error,     stack: anizone.stack },
-    aniwaves:    aniwaves.ok    ? aniwaves.data    : { error: aniwaves.error,    stack: aniwaves.stack },
     pahenime:    pahenime.ok    ? pahenime.data    : { error: pahenime.error,    stack: pahenime.stack },
     kaa:         kaa.ok         ? kaa.data         : { error: kaa.error,         stack: kaa.stack },
     animedunya:  animedunya.ok  ? animedunya.data  : { error: animedunya.error,  stack: animedunya.stack },

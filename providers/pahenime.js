@@ -8,21 +8,27 @@ import {
   titleMarkersConflict,
 } from "../core/new-provider-utils.js";
 import { del, get, isFresh, set, SHOW_IDENTITY_TTL } from "../core/smartcache.js";
+import { wreqFetch } from "../core/wreq.js";
 
 const SITE = "https://pahenime.com";
-const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36";
 const sourceCache = new Map();
 const sourceInflight = new Map();
 const SOURCE_TTL = 2 * 60_000;
 
 async function fetchJson(url, referer = `${SITE}/`, init = {}) {
-  const response = await fetch(url, {
-    ...init,
+  const { headers: extraHeaders = {}, ...requestOptions } = init;
+  const response = await wreqFetch(url, {
+    session: "pahenime",
+    ...requestOptions,
     headers: {
-      "User-Agent": UA,
       Accept: "application/json",
       Referer: referer,
-      ...init.headers,
+      Origin: SITE,
+      "X-Requested-With": "XMLHttpRequest",
+      "Sec-Fetch-Dest": "empty",
+      "Sec-Fetch-Mode": "cors",
+      "Sec-Fetch-Site": "same-origin",
+      ...extraHeaders,
     },
   });
   const raw = await response.text();
@@ -61,9 +67,14 @@ function candidateTitles(item) {
 }
 
 async function search(query, page = 1) {
-  const endpoint = new URL("/api/search", SITE);
-  endpoint.search = new URLSearchParams({ q: query, page: String(page) });
-  const data = await fetchJson(endpoint.href);
+  const endpoint = new URL("/api/catalog/find", SITE);
+  const referer = new URL("/search", SITE);
+  referer.searchParams.set("q", query);
+  const data = await fetchJson(endpoint.href, referer.href, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ q: query, page }),
+  });
   return {
     results: Array.isArray(data?.data) ? data.data : [],
     totalPages: Math.max(1, Number(data?.pagination?.total_pages) || 1),
@@ -94,6 +105,8 @@ function normalizeEpisodeRows(rows) {
       number,
       title: String(row?.title ?? row?.name ?? `Episode ${number}`).trim(),
       isDualAudio: row?.is_dual_audio === true,
+      thumbnail: [row?.thumbnail, row?.thumbnail_url, row?.image, row?.image_url]
+        .find((value) => typeof value === "string" && value.trim()) ?? null,
       raw: row,
     };
     const existing = byNumber.get(number);
@@ -148,7 +161,7 @@ async function findExactSeries(anilistId, media, anizip) {
       }
     } catch (error) {
       searchErrors.push(error);
-      if (error.status === 429) break;
+      if (error.status === 403 || error.status === 429) break;
     }
   }
 
@@ -202,17 +215,29 @@ async function findExactSeries(anilistId, media, anizip) {
         }
       } catch (error) {
         searchErrors.push(error);
-        if (error.status === 429) break;
+        if (error.status === 403 || error.status === 429) break;
       }
     }
   }
 
   const rateLimit = searchErrors.find((error) => error.status === 429);
   if (rateLimit) throw rateLimit;
+  const accessError = searchErrors.find((error) => error.status === 403);
+  if (accessError) throw accessError;
   throw new Error(`Pahenime has no verified catalog match for AniList ${id}`);
 }
 
-function episodeLists(anilistId, episodes, ctx) {
+function thumbnailUrl(value) {
+  if (typeof value !== "string" || !value.trim()) return null;
+  try {
+    const url = new URL(value, SITE);
+    return /^https?:$/.test(url.protocol) ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+function episodeLists(anilistId, episodes, ctx, fallbackImage) {
   const sub = [];
   const dub = [];
   for (const episode of episodes) {
@@ -224,7 +249,7 @@ function episodeLists(anilistId, episodes, ctx) {
       filler: meta.filler,
       uncensored: false,
       description: meta.description,
-      image: meta.image ?? episode.raw.thumbnail ?? null,
+      image: thumbnailUrl(episode.thumbnail) ?? thumbnailUrl(meta.image) ?? thumbnailUrl(fallbackImage),
       airDate: meta.airDate,
     };
     sub.push({
@@ -280,9 +305,9 @@ async function playbackSource(episode, audio, playerUrl) {
     }
     if (!/^https?:$/.test(sourceUrl.protocol)) continue;
 
-    const manifestResponse = await fetch(sourceUrl.href, {
+    const manifestResponse = await wreqFetch(sourceUrl.href, {
+      session: "pahenime",
       headers: {
-        "User-Agent": UA,
         Accept: "*/*",
         Referer: playerUrl,
         Range: "bytes=0-65535",
@@ -298,9 +323,9 @@ async function playbackSource(episode, audio, playerUrl) {
 
     if (firstUri) {
       const segmentUrl = new URL(firstUri, sourceUrl);
-      const segmentResponse = await fetch(segmentUrl, {
+      const segmentResponse = await wreqFetch(segmentUrl, {
+        session: "pahenime",
         headers: {
-          "User-Agent": UA,
           Accept: "*/*",
           Referer: playerUrl,
           Range: "bytes=0-255",
@@ -463,8 +488,9 @@ async function handleStream(request) {
       }
     }
 
-    const upstream = await fetch(upstreamUrl, {
-      headers: { "User-Agent": UA, Accept: "*/*", Referer: playerUrl.href },
+    const upstream = await wreqFetch(upstreamUrl, {
+      session: "pahenime",
+      headers: { Accept: "*/*", Referer: playerUrl.href },
     });
     if (!upstream.ok) return streamResponse("Pahenime media request failed", "text/plain; charset=utf-8", upstream.status);
     const raw = Buffer.from(await upstream.arrayBuffer());
@@ -503,7 +529,7 @@ export async function getEpisodes(anilistId, ctx = {}) {
       malId: result.series.mal_id ?? media.idMal ?? null,
       source: "pahenime",
     },
-    episodes: episodeLists(anilistId, result.episodes, { ...ctx, media }),
+    episodes: episodeLists(anilistId, result.episodes, { ...ctx, media }, result.series.cover_image),
   };
 }
 

@@ -27,7 +27,7 @@ A single API that aggregates anime episode lists and streaming links from multip
 
 ## Providers
 
-Fifteen providers are wired into the API. Coverage and stream availability vary by title and upstream site conditions.
+Fourteen providers are wired into the API. Coverage and stream availability vary by title and upstream site conditions.
 
 | Provider | Highlights |
 |---|---|
@@ -37,7 +37,6 @@ Fifteen providers are wired into the API. Coverage and stream availability vary 
 | **AnimeGG** | Fuzzy title matching |
 | **AnimeNoSub** | Sub and dub episodes |
 | **AniZone** | Sub, HLS, and subtitles |
-| **AniWaves** | HLS, MP4, and embed fallbacks |
 | **Pahenime** | AniList-ID-verified catalog; decoded HLS and player embed |
 | **AnimeSalt** | Season-aware matching; Ravok HLS and language-specific server embeds |
 | **Kickassanime** | Fuzzy title matching |
@@ -59,7 +58,6 @@ Fifteen providers are wired into the API. Coverage and stream availability vary 
 | AnimeGG | `animegg` |
 | AnimeNoSub | `animenosub` |
 | AniZone | `anizone` |
-| AniWaves | `aniwaves` |
 | Pahenime | `pahenime` |
 | AnimeSalt | `animesalt` |
 | Kickassanime | `kaa` |

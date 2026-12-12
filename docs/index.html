@@ -4,7 +4,7 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Anivexa API — Docs</title>
-  <meta name="description" content="Anivexa API documentation — a unified anime streaming aggregator API with 15 providers, AniList ID mapping, and guarded fuzzy matching."/>
+  <meta name="description" content="Anivexa API documentation — a unified anime streaming aggregator API with 14 providers, AniList ID mapping, and guarded fuzzy matching."/>
   <link rel="icon" type="image/svg+xml" href="logo.svg"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -60,7 +60,6 @@
         <a class="nav-item" href="#watch-animegg"><span class="method">GET</span>AnimeGG</a>
         <a class="nav-item" href="#watch-animenosub"><span class="method">GET</span>AnimeNoSub</a>
         <a class="nav-item" href="#watch-anizone"><span class="method">GET</span>AniZone</a>
-        <a class="nav-item" href="#watch-aniwaves"><span class="method">GET</span>AniWaves</a>
         <a class="nav-item" href="#watch-pahenime"><span class="method">GET</span>Pahenime</a>
         <a class="nav-item" href="#watch-animesalt"><span class="method">GET</span>AnimeSalt</a>
         <a class="nav-item" href="#watch-kaa"><span class="method">GET</span>KickAssAnime</a>
@@ -101,23 +100,22 @@
 
     <section class="section" id="providers-ref">
       <h2>Providers</h2>
-      <p>Fifteen providers are available. They resolve from AniList IDs; fuzzy-search catalogs validate titles and installment markers before selecting a match.</p>
+      <p>Fourteen providers are available. They resolve from AniList IDs; fuzzy-search catalogs validate titles and installment markers before selecting a match.</p>
       <div class="provider-grid">
         <div class="provider-card" style="--i:0"><div class="provider-name">anihq</div><div class="provider-meta">AniHQ</div></div>
         <div class="provider-card" style="--i:1"><div class="provider-name">reanime</div><div class="provider-meta">Reanime</div></div>
         <div class="provider-card" style="--i:2"><div class="provider-name">anikoto</div><div class="provider-meta">Anikoto</div></div>
         <div class="provider-card" style="--i:3"><div class="provider-name">animegg</div><div class="provider-meta">AnimeGG</div></div>
-        <div class="provider-card" style="--i:7"><div class="provider-name">animenosub</div><div class="provider-meta">AnimeNoSub</div></div>
-        <div class="provider-card" style="--i:8"><div class="provider-name">anizone</div><div class="provider-meta">AniZone</div></div>
-        <div class="provider-card" style="--i:9"><div class="provider-name">aniwaves</div><div class="provider-meta">AniWaves</div></div>
-        <div class="provider-card" style="--i:11"><div class="provider-name">pahenime</div><div class="provider-meta">Pahenime</div></div>
-        <div class="provider-card" style="--i:12"><div class="provider-name">kaa</div><div class="provider-meta">KickAssAnime</div></div>
-        <div class="provider-card" style="--i:13"><div class="provider-name">animedunya</div><div class="provider-meta">AnimeDunya</div></div>
-        <div class="provider-card" style="--i:14"><div class="provider-name">animeonsen</div><div class="provider-meta">AnimeOnsen</div></div>
-        <div class="provider-card" style="--i:15"><div class="provider-name">anipm</div><div class="provider-meta">Ani.pm</div></div>
-        <div class="provider-card" style="--i:16"><div class="provider-name">animeheaven</div><div class="provider-meta">AnimeHeaven</div></div>
-        <div class="provider-card" style="--i:17"><div class="provider-name">mmani</div><div class="provider-meta">MMani</div></div>
-        <div class="provider-card" style="--i:18"><div class="provider-name">animesalt</div><div class="provider-meta">AnimeSalt</div></div>
+        <div class="provider-card" style="--i:4"><div class="provider-name">animenosub</div><div class="provider-meta">AnimeNoSub</div></div>
+        <div class="provider-card" style="--i:5"><div class="provider-name">anizone</div><div class="provider-meta">AniZone</div></div>
+        <div class="provider-card" style="--i:6"><div class="provider-name">pahenime</div><div class="provider-meta">Pahenime</div></div>
+        <div class="provider-card" style="--i:7"><div class="provider-name">kaa</div><div class="provider-meta">KickAssAnime</div></div>
+        <div class="provider-card" style="--i:8"><div class="provider-name">animedunya</div><div class="provider-meta">AnimeDunya</div></div>
+        <div class="provider-card" style="--i:9"><div class="provider-name">animeonsen</div><div class="provider-meta">AnimeOnsen</div></div>
+        <div class="provider-card" style="--i:10"><div class="provider-name">anipm</div><div class="provider-meta">Ani.pm</div></div>
+        <div class="provider-card" style="--i:11"><div class="provider-name">animeheaven</div><div class="provider-meta">AnimeHeaven</div></div>
+        <div class="provider-card" style="--i:12"><div class="provider-name">mmani</div><div class="provider-meta">MMani</div></div>
+        <div class="provider-card" style="--i:13"><div class="provider-name">animesalt</div><div class="provider-meta">AnimeSalt</div></div>
       </div>
     </section>
 
@@ -383,28 +381,6 @@
         </div>
         <div class="endpoint-body">
           <p class="endpoint-desc">Returns stream sources from AniZone for the specified episode.</p>
-          <table class="params-table">
-            <thead><tr><th>Parameter</th><th>Type</th><th>Description</th></tr></thead>
-            <tbody>
-              <tr><td class="param-name">:id</td><td class="param-type">integer</td><td class="param-desc">AniList media ID</td></tr>
-              <tr><td class="param-name">sub|dub</td><td class="param-type">string</td><td class="param-desc">Audio track preference</td></tr>
-              <tr><td class="param-name">:ep</td><td class="param-type">integer</td><td class="param-desc">Episode number</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="watch-aniwaves">
-      <h2>AniWaves</h2>
-      <div class="endpoint">
-        <div class="endpoint-head">
-          <span class="method-pill get">GET</span>
-          <span class="endpoint-path">/watch/aniwaves/<span class="param">:id</span>/<span class="param">sub|dub</span>/aniwaves-<span class="param">:ep</span></span>
-          <a class="try-btn" href="/watch/aniwaves/16498/sub/aniwaves-1" target="_blank">Try it ↗</a>
-        </div>
-        <div class="endpoint-body">
-          <p class="endpoint-desc">Returns AniWaves stream sources for the specified episode, including direct HLS from Vidplay, MyCloud, and BYFMS, DATASV quality MP4 sources, and embed fallbacks.</p>
           <table class="params-table">
             <thead><tr><th>Parameter</th><th>Type</th><th>Description</th></tr></thead>
             <tbody>
