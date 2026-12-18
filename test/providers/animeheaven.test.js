@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 
-import animeheaven, { getEpisodes, pairDownloads, parseEpisodes, parseGateDownloads, parseGateSources, parseSearchResults } from "../providers/animeheaven.js";
+import animeheaven, { getEpisodes, pairDownloads, parseEpisodes, parseGateDownloads, parseGateSources, parseSearchResults } from "../../providers/animeheaven.js";
 
 test("AnimeHeaven search parsing reads ids, titles and images", () => {
   const html = `

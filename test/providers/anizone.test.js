@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { validateCandidate } from "../providers/anizone.js";
+import { validateCandidate } from "../../providers/anizone.js";
 
 const media = {
   format: "ONA",
