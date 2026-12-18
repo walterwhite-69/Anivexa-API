@@ -119,6 +119,11 @@ function expectedFormat(value) {
   return "";
 }
 
+export function isCompatibleFormat(expected, candidate) {
+  if (!expected || !candidate || expected === candidate) return true;
+  return (expected === "ona" && candidate === "tv") || (expected === "tv" && candidate === "ona");
+}
+
 function searchQueries(titles) {
   return buildTitleSearchQueries(titles, 18);
 }
@@ -157,7 +162,7 @@ function coverageScore(candidate, expected, status) {
   return Math.min(1, candidate.episodeCount / needed);
 }
 
-function validateCandidate(candidate, media, titles, expected) {
+export function validateCandidate(candidate, media, titles, expected) {
   if (titleMarkersConflict(titles, [...candidate.titles, candidate.slug.replace(/-/g, " ")], media?.format, { allowMissing: true })) return null;
   const titleScore = candidateTitleScore(titles, candidate);
   const format = expectedFormat(media?.format);
@@ -173,7 +178,7 @@ function validateCandidate(candidate, media, titles, expected) {
     && candidate.episodeCount === partOrdinal
     && titleScore >= 0.65;
   if (titleScore < 0.68 && !partMapping) return null;
-  if (format && candidate.type && format !== candidate.type) return null;
+  if (!isCompatibleFormat(format, candidate.type)) return null;
   if (year && candidate.year && year !== candidate.year) return null;
   const coverage = coverageScore(candidate, expected, media?.status);
   if (expected >= 6 && coverage < 0.8) return null;
