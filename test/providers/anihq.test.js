@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { parseAnimePostPage } from "../../providers/anihq.js";
+import anihq, { getEpisodes, parseAnimePostPage } from "../../providers/anihq.js";
+
+test("AniHQ exposes its catalog and worker entrypoints with a working preflight", async () => {
+  assert.equal(typeof getEpisodes, "function");
+  const response = await anihq.fetch(new Request("https://anivexa.test/", { method: "OPTIONS" }));
+  assert.equal(response.status, 204);
+  assert.equal(response.headers.get("access-control-allow-origin"), "*");
+});
 
 test("AniHQ resolves anime IDs and audio capabilities from public post pages", () => {
   assert.deepEqual(

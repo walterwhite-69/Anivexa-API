@@ -15,6 +15,12 @@ test("AnimeHeaven search parsing reads ids, titles and images", () => {
   ]);
 });
 
+test("AnimeHeaven exposes a working worker preflight", async () => {
+  const response = await animeheaven.fetch(new Request("https://anivexa.test/", { method: "OPTIONS" }));
+  assert.equal(response.status, 204);
+  assert.equal(response.headers.get("access-control-allow-origin"), "*");
+});
+
 test("AnimeHeaven episode parsing accepts every known gate markup style", () => {
   const html = `
     <a class="ep" onmouseover="gatea('key-one')"><div class="watch2">01</div></a>

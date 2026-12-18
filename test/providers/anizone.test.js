@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { validateCandidate } from "../../providers/anizone.js";
+import anizone, { getEpisodes, validateCandidate } from "../../providers/anizone.js";
+
+test("AniZone exposes its catalog and worker entrypoints with a working preflight", async () => {
+  assert.equal(typeof getEpisodes, "function");
+  const response = await anizone.fetch(new Request("https://anivexa.test/", { method: "OPTIONS" }));
+  assert.equal(response.status, 204);
+  assert.equal(response.headers.get("access-control-allow-origin"), "*");
+});
 
 const media = {
   format: "ONA",
