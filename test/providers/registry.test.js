@@ -26,7 +26,7 @@ const PROVIDER_FILES = {
 
 test("the API provider registry, modules, docs, and live cases stay aligned", async () => {
   const { default: worker } = await import("../../index.js");
-  const response = await worker.fetch(new Request("https://anivexa.local/"), { API_VERSION: "2.3" });
+  const response = await worker.fetch(new Request("https://anivexa.test/"), { API_VERSION: "2.3" });
   const registry = await response.json();
   const readme = readFileSync(new URL("../../README.md", import.meta.url), "utf8");
   const htmlDocs = readFileSync(new URL("../../docs/index.html", import.meta.url), "utf8");

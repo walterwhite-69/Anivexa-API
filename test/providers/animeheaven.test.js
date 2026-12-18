@@ -113,7 +113,7 @@ test("AnimeHeaven resolves a series, lists sub episodes and serves a watch route
   ]);
   assert.deepEqual(listing.episodes.dub, []);
 
-  const watch = async (path) => animeheaven.fetch(new Request(`https://anivexa.local${path}`));
+  const watch = async (path) => animeheaven.fetch(new Request(`https://anivexa.test${path}`));
 
   const ok = await watch("/watch/animeheaven/999001/sub/animeheaven-2");
   assert.equal(ok.status, 200);
