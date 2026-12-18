@@ -15,7 +15,7 @@ import {
   SHOW_IDENTITY_TTL,
 } from "../core/smartcache.js";
 
-const BASE     = "https://kaa.lt";
+const BASE     = "https://kaa.al";
 const HLS_BASE = "https://hls.krussdomi.com/manifest";
 const UA       = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
 const H        = { "User-Agent": UA, Accept: "application/json" };

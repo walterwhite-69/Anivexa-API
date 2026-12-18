@@ -271,6 +271,24 @@ On Vercel (or Railway/Render), set these as regular project environment variable
 
 ---
 
+## Testing
+
+`npm test` runs deterministic tests using local fixtures and mocked network responses. It does not contact AniList or provider sites.
+
+For live provider and playback checks, start the API in one terminal:
+
+```bash
+npm start
+```
+
+Then run the integration check in another terminal:
+
+```bash
+npm run test:providers
+```
+
+The live check uses the sample IDs in `scripts/provider-cases.json` by default. It needs internet access and upstream sites may block requests or change availability. To select providers or override the AniList ID, run `node scripts/provider-check.js --provider pahenime,animesalt --anime-id 16498`. Run `node scripts/provider-check.js --help` for all options.
+
 ## Deploying on Vercel
 
 > ⚠️ **Not recommended.** Vercel runs on shared datacenter IPs that are widely blocked by anime streaming sites. Most providers will fail silently or return errors — the API will technically run but you'll get little to no data back. Use a self-hosted VPS or use railway, render etc etc.

@@ -6,5 +6,6 @@ extractors/babastream.js
 local-only-providers/
 providers/mkissa.js
 providers/aniwaves.js
-/test/
-/scripts/
+/scripts/*
+!/scripts/provider-check.js
+!/scripts/provider-cases.json
