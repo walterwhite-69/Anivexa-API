@@ -287,7 +287,7 @@ Then run the integration check in another terminal:
 npm run test:providers
 ```
 
-The live check uses the sample IDs in `scripts/provider-cases.json` by default. It needs internet access and upstream sites may block requests or change availability. To select providers or override the AniList ID, run `node scripts/provider-check.js --provider pahenime,animesalt --anime-id 16498`. Run `node scripts/provider-check.js --help` for all options.
+The provider scenario check imports the Anivexa worker and calls its episode and watch routes in-process, so no API server needs to be running. It uses the sample IDs in `scripts/provider-cases.json` and needs internet access to AniList and provider sites. For each provider it reads episode counts and calls the watch route for one episode in every available audio mode. It reports returned servers, source types and URL references, audio tracks, subtitle metadata, and any server errors. It never requests the returned media or subtitle URLs. A proxy path created by the worker is reported as an in-process API route; it is not presented as a provider URL. Deterministic unit tests may use reserved `.example` addresses in mocked responses, but those fixture values are never used by the live provider scenarios. Upstream sites may block requests or change availability. To select providers or override the AniList ID, run `node scripts/provider-check.js --provider pahenime,animesalt --anime-id 16498`. Run `node scripts/provider-check.js --help` for all options.
 
 ## Deploying on Vercel
 
