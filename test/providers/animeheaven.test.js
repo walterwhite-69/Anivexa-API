@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 
-import animeheaven, { getEpisodes, pairDownloads, parseEpisodes, parseGateDownloads, parseGateSources, parseSearchResults } from "../providers/animeheaven.js";
+import animeheaven, { getEpisodes, pairDownloads, parseEpisodes, parseGateDownloads, parseGateSources, parseSearchResults } from "../../providers/animeheaven.js";
 
 test("AnimeHeaven search parsing reads ids, titles and images", () => {
   const html = `
@@ -13,6 +13,12 @@ test("AnimeHeaven search parsing reads ids, titles and images", () => {
     { id: "x1y2z", title: "Fixture & Show", image: "https://animeheaven.me/images/a.jpg" },
     { id: "onlyalt", title: "Alt Only", image: "https://img.example/b.jpg" },
   ]);
+});
+
+test("AnimeHeaven exposes a working worker preflight", async () => {
+  const response = await animeheaven.fetch(new Request("https://anivexa.test/", { method: "OPTIONS" }));
+  assert.equal(response.status, 204);
+  assert.equal(response.headers.get("access-control-allow-origin"), "*");
 });
 
 test("AnimeHeaven episode parsing accepts every known gate markup style", () => {
@@ -113,7 +119,7 @@ test("AnimeHeaven resolves a series, lists sub episodes and serves a watch route
   ]);
   assert.deepEqual(listing.episodes.dub, []);
 
-  const watch = async (path) => animeheaven.fetch(new Request(`https://anivexa.local${path}`));
+  const watch = async (path) => animeheaven.fetch(new Request(`https://anivexa.test${path}`));
 
   const ok = await watch("/watch/animeheaven/999001/sub/animeheaven-2");
   assert.equal(ok.status, 200);

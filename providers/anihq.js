@@ -16,7 +16,7 @@ import { get, set, isFresh, SHOW_IDENTITY_TTL } from "../core/smartcache.js";
 
 const SITE = "https://anihq.cc";
 const REST = `${SITE}/wp-json/wp/v2`;
-const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36";
+const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36";
 
 let nonceValue = null;
 let nonceFetchedAt = 0;
